@@ -8,6 +8,7 @@ import { HomeHeader } from '@/components/home/HomeHeader';
 import { HomeNextEventSection } from '@/components/home/HomeNextEventSection';
 import { HomeUpcomingEventsSection } from '@/components/home/HomeUpcomingEventsSection';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { WrappedEntryCard } from '@/components/wrapped/WrappedEntryCard';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { useHomeFeed } from '@/hooks/useHomeFeed';
 import { space, type Colors } from '@/theme';
@@ -26,6 +27,7 @@ export default function HomePage() {
     error,
     refreshing,
     totalPoints,
+    termName,
     avatarSource,
     setFailedAvatarUrl,
     selectedCheckInEvent,
@@ -47,6 +49,7 @@ export default function HomePage() {
         totalPoints={totalPoints}
         avatarSource={avatarSource}
         profileName={profile?.full_name}
+        isOfficer={profile?.role === 'officer'}
         onAvatarError={() => setFailedAvatarUrl(profile?.avatar_url ?? '__fallback__')}
       />
 
@@ -69,6 +72,8 @@ export default function HomePage() {
             />
           }
         >
+          <WrappedEntryCard termName={termName} />
+
           <HomeHappeningNowSection
             events={activeEvents}
             onCheckInPress={handleCheckInPress}

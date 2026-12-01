@@ -31,12 +31,16 @@ export interface EventDraft {
   type: EventType;
   startsAt: Date;
   endsAt: Date;
+  /** When new RSVPs close. Null keeps them open until check-in opens. */
+  signupClosesAt: Date | null;
   locationName: string;
   address: string;
   description: string;
   pointsValue: string;
   checkinCode: string;
   flyerUrl: string | null;
+  /** Share link to the event's photo folder; empty when none is linked. */
+  photoFolderUrl: string;
   links: EventLinkDraft[];
 }
 
@@ -46,3 +50,19 @@ export interface MemberSearchResult {
   username: string | null;
   avatarUrl: string | null;
 }
+
+type ProgramRow = Database['public']['Tables']['programs']['Row'];
+
+/** A program in the officer applications list. */
+export type AdminProgram = Pick<
+  ProgramRow,
+  'id' | 'name' | 'parent_id' | 'application_url' | 'opens_at' | 'closes_at'
+>;
+
+export type PhotoSourceRow = Database['public']['Tables']['photo_sources']['Row'];
+
+/** A photo folder link an officer added, with what the last sync did. */
+export type PhotoSource = Pick<
+  PhotoSourceRow,
+  'id' | 'url' | 'status' | 'last_result' | 'last_synced_at'
+>;

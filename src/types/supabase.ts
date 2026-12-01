@@ -185,6 +185,55 @@ export type Database = {
           },
         ];
       };
+      event_photos: {
+        Row: {
+          created_at: string;
+          display_order: number;
+          event_id: string;
+          id: string;
+          source_id: string | null;
+          source_path: string;
+          storage_path: string;
+          thumb_path: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          display_order?: number;
+          event_id: string;
+          id?: string;
+          source_id?: string | null;
+          source_path: string;
+          storage_path: string;
+          thumb_path?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          display_order?: number;
+          event_id?: string;
+          id?: string;
+          source_id?: string | null;
+          source_path?: string;
+          storage_path?: string;
+          thumb_path?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_photos_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_photos_source_id_fkey';
+            columns: ['source_id'];
+            isOneToOne: false;
+            referencedRelation: 'photo_sources';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       event_rsvps: {
         Row: {
           created_at: string;
@@ -236,6 +285,7 @@ export type Database = {
           points_value: number;
           program_id: string | null;
           rsvp: string | null;
+          signup_closes_at: string | null;
           starts_at: string;
           title: string;
           type: Database['public']['Enums']['event_type'];
@@ -257,6 +307,7 @@ export type Database = {
           points_value?: number;
           program_id?: string | null;
           rsvp?: string | null;
+          signup_closes_at?: string | null;
           starts_at: string;
           title: string;
           type?: Database['public']['Enums']['event_type'];
@@ -277,6 +328,7 @@ export type Database = {
           points_value?: number;
           program_id?: string | null;
           rsvp?: string | null;
+          signup_closes_at?: string | null;
           starts_at?: string;
           title?: string;
           type?: Database['public']['Enums']['event_type'];
@@ -294,6 +346,137 @@ export type Database = {
             columns: ['rsvp'];
             isOneToOne: false;
             referencedRelation: 'event_links';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      form_check_ins: {
+        Row: {
+          created_at: string;
+          event_id: string | null;
+          event_label: string;
+          id: string;
+          submitted_at: string;
+          ufid: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_id?: string | null;
+          event_label: string;
+          id?: string;
+          submitted_at: string;
+          ufid: string;
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string | null;
+          event_label?: string;
+          id?: string;
+          submitted_at?: string;
+          ufid?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'form_check_ins_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      pending_program_members: {
+        Row: {
+          academic_term: string;
+          created_at: string;
+          display_name: string;
+          id: string;
+          is_poc: boolean;
+          program_id: string;
+          ufid: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          academic_term: string;
+          created_at?: string;
+          display_name: string;
+          id?: string;
+          is_poc?: boolean;
+          program_id: string;
+          ufid: string;
+        };
+        Update: {
+          academic_term?: string;
+          created_at?: string;
+          display_name?: string;
+          id?: string;
+          is_poc?: boolean;
+          program_id?: string;
+          ufid?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'pending_program_members_academic_term_fkey';
+            columns: ['academic_term'];
+            isOneToOne: false;
+            referencedRelation: 'academic_terms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'pending_program_members_program_id_fkey';
+            columns: ['program_id'];
+            isOneToOne: false;
+            referencedRelation: 'programs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      photo_sources: {
+        Row: {
+          added_by: string | null;
+          created_at: string;
+          event_id: string | null;
+          id: string;
+          last_result: string | null;
+          last_synced_at: string | null;
+          status: Database['public']['Enums']['photo_source_status'];
+          url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_by?: string | null;
+          created_at?: string;
+          event_id?: string | null;
+          id?: string;
+          last_result?: string | null;
+          last_synced_at?: string | null;
+          status?: Database['public']['Enums']['photo_source_status'];
+          url: string;
+        };
+        Update: {
+          added_by?: string | null;
+          created_at?: string;
+          event_id?: string | null;
+          id?: string;
+          last_result?: string | null;
+          last_synced_at?: string | null;
+          status?: Database['public']['Enums']['photo_source_status'];
+          url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'photo_sources_added_by_fkey';
+            columns: ['added_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'photo_sources_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
             referencedColumns: ['id'];
           },
         ];
@@ -624,6 +807,16 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_program_member_by_ufid: {
+        Args: {
+          p_academic_term: string;
+          p_display_name: string;
+          p_is_poc?: boolean;
+          p_program_slug: string;
+          p_ufid: string;
+        };
+        Returns: string;
+      };
       check_in: {
         Args: {
           p_attended_this_year?: boolean;
@@ -698,6 +891,24 @@ export type Database = {
           total_points: number;
         }[];
       };
+      get_wrapped: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          attendance_rank: number;
+          attendees: number;
+          events_attended: number;
+          events_held: number;
+          first_event_at: string;
+          first_event_photo: string;
+          first_event_title: string;
+          highlights: Json;
+          points: number;
+          programs: Json;
+          term_name: string;
+          top_type: Database['public']['Enums']['event_type'];
+          type_counts: Json;
+        }[];
+      };
       has_checked_in_this_school_year: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_officer: { Args: Record<PropertyKey, never>; Returns: boolean };
       officer_check_in: {
@@ -730,12 +941,29 @@ export type Database = {
           user_id: string;
         }[];
       };
+      set_program_application: {
+        Args: {
+          p_application_url: string;
+          p_closes_at: string;
+          p_opens_at: string;
+          p_program_id: string;
+        };
+        Returns: undefined;
+      };
       suggest_username: { Args: { p_separator?: string }; Returns: string };
+      term_attendance: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          attendee: string;
+          event_id: string;
+        }[];
+      };
       toggle_event_rsvp: { Args: { p_event_id: string }; Returns: boolean };
     };
     Enums: {
       checkin_method: 'code' | 'qr' | 'manual';
       event_type: 'gbm' | 'career' | 'social' | 'team' | 'other' | 'service' | 'sports';
+      photo_source_status: 'pending' | 'synced' | 'failed';
       program_category: 'events_and_committees' | 'technical_and_research' | 'community';
       report_reason: 'harassment' | 'inappropriate' | 'impersonation' | 'spam' | 'other';
       resource_category: 'general' | 'sase' | 'academic' | 'professional';
@@ -856,6 +1084,7 @@ export const Constants = {
     Enums: {
       checkin_method: ['code', 'qr', 'manual'],
       event_type: ['gbm', 'career', 'social', 'team', 'other', 'service', 'sports'],
+      photo_source_status: ['pending', 'synced', 'failed'],
       program_category: ['events_and_committees', 'technical_and_research', 'community'],
       report_reason: ['harassment', 'inappropriate', 'impersonation', 'spam', 'other'],
       resource_category: ['general', 'sase', 'academic', 'professional'],

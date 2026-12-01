@@ -153,6 +153,7 @@ export default function AdminEventPage() {
               pendingFlyerUri={editor.pendingFlyerUri}
               onPickFlyer={editor.pickFlyer}
               onRemoveFlyer={editor.removeFlyer}
+              photoFolder={editor.photoFolder}
               disabled={!!editor.busy}
             />
             {editor.saveError ? (

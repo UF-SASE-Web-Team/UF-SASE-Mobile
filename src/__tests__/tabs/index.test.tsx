@@ -174,6 +174,35 @@ describe('HomePage', () => {
     expect(mockPush).toHaveBeenCalledWith('/profile');
   });
 
+  it('gives officers a shortcut to Officer Tools', async () => {
+    (useProfile as jest.Mock).mockReturnValue({
+      profile: { ...mockProfile, role: 'officer' },
+      isLoading: false,
+      error: null,
+      reload: jest.fn(),
+      save: jest.fn(),
+    });
+    const user = userEvent.setup();
+    await renderHomePage();
+
+    await user.press(screen.getByRole('button', { name: 'Officer Tools' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/admin');
+  });
+
+  it('does not show Officer Tools to members', async () => {
+    (useProfile as jest.Mock).mockReturnValue({
+      profile: { ...mockProfile, role: 'member' },
+      isLoading: false,
+      error: null,
+      reload: jest.fn(),
+      save: jest.fn(),
+    });
+    await renderHomePage();
+
+    expect(screen.queryByRole('button', { name: 'Officer Tools' })).toBeNull();
+  });
+
   it("renders authenticated user's profile picture with their name", async () => {
     (useProfile as jest.Mock).mockReturnValue({
       profile: mockProfile,

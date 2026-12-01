@@ -14,6 +14,8 @@ interface HomeHeaderProps {
   totalPoints: number | null;
   avatarSource: any;
   profileName?: string | null;
+  /** Officers get a shortcut to Officer Tools next to their points. */
+  isOfficer?: boolean;
   onAvatarError: () => void;
 }
 
@@ -21,6 +23,7 @@ export function HomeHeader({
   totalPoints,
   avatarSource,
   profileName,
+  isOfficer = false,
   onAvatarError,
 }: HomeHeaderProps) {
   const router = useRouter();
@@ -55,6 +58,19 @@ export function HomeHeader({
       </View>
 
       <View style={styles.headerActions}>
+        {isOfficer ? (
+          <Pressable
+            accessibilityLabel="Officer Tools"
+            accessibilityRole="button"
+            testID="home-officer-tools"
+            onPress={() => router.push('/admin')}
+            hitSlop={space['100']}
+            style={({ pressed }) => [styles.officerButton, pressed && styles.profileButtonPressed]}
+          >
+            <Ionicons name="construct" size={20} color={colors.content.onSaseBlueSubtle.primary} />
+          </Pressable>
+        ) : null}
+
         <Pressable
           accessibilityLabel={
             totalPoints === null
@@ -127,6 +143,14 @@ const createStyles = (colors: Colors) =>
       color: colors.content.onSaseBlueSubtle.primary,
       fontSize: 16,
       fontWeight: '600',
+    },
+    officerButton: {
+      width: AVATAR_SIZE,
+      height: AVATAR_SIZE,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.full,
+      backgroundColor: colors.surface.saseBlueSubtle.primary,
     },
     profileButton: {
       borderRadius: radius.full,

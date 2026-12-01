@@ -204,6 +204,18 @@ describe('Edit profile', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it('refuses a UFID that is linked to another account and stays on the editor', async () => {
+    save.mockRejectedValueOnce(new Error('That UFID is already linked to another account.'));
+    const user = userEvent.setup();
+    await renderEditor();
+    await user.clear(screen.getByLabelText('UFID'));
+    await user.type(screen.getByLabelText('UFID'), '87654321');
+    await user.press(screen.getByRole('button', { name: 'Save Changes' }));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ ufid: '87654321' }));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(back).not.toHaveBeenCalled();
+  });
+
   it('saves a UF email for the SASE check-in form and leaves an untouched one out', async () => {
     const user = userEvent.setup();
     await renderEditor();

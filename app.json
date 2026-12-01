@@ -74,7 +74,16 @@
           "photosPermission": "Allow UF SASE to access your photos so officers can upload event flyers.",
           "cameraPermission": "Allow UF SASE to access your camera to scan event check-in QR codes."
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

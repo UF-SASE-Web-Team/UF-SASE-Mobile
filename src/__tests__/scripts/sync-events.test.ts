@@ -1,8 +1,12 @@
 import {
   classifyEventType,
+  extractLocationFromDescription,
+  OFF_CALENDAR_EVENTS,
+  type ParsedEvent,
   parseLinkTitle,
   processDescription,
   toTitleCase,
+  withOffCalendarEvents,
 } from '../../../scripts/sync-events';
 
 describe('sync-events link & description processing', () => {
@@ -422,5 +426,48 @@ See you there!`;
         ).toBe('career');
       });
     });
+  });
+});
+
+describe('sync-events off-calendar events', () => {
+  const event = (id: string, startsAt: string): ParsedEvent => ({
+    id,
+    title: id,
+    description: null,
+    starts_at: startsAt,
+    ends_at: startsAt,
+    location_name: 'TBD',
+    address: null,
+    lat: null,
+    lng: null,
+    type: 'social',
+    points_value: 1,
+    links: [],
+  });
+
+  it('adds events missing from the calendar in date order', () => {
+    const before = event('before', '2026-11-01T00:00:00.000Z');
+    const after = event('after', '2026-12-01T00:00:00.000Z');
+    const merged = withOffCalendarEvents([before, after]);
+    expect(merged.map((e) => e.id)).toEqual([
+      'before',
+      ...OFF_CALENDAR_EVENTS.map((e) => e.id),
+      'after',
+    ]);
+  });
+
+  it('does not add an event twice once the calendar has it', () => {
+    const merged = withOffCalendarEvents([...OFF_CALENDAR_EVENTS]);
+    expect(merged).toHaveLength(OFF_CALENDAR_EVENTS.length);
+  });
+});
+
+describe('sync-events location from description', () => {
+  it('ends the location at the line break', () => {
+    expect(
+      extractLocationFromDescription(
+        '📍 Location: Southwest Recreation Center <br><br> Have Questions?If you have any questions',
+      ),
+    ).toBe('Southwest Recreation Center');
   });
 });

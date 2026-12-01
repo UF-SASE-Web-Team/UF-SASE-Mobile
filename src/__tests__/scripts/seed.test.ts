@@ -54,7 +54,7 @@ describe('SQL Seed Files Integrity', () => {
   });
 
   describe('03_programs.sql', () => {
-    it('contains parent programs, subprograms, full CDN WebP image URLs, and DO NOTHING', () => {
+    it('contains parent programs, subprograms, WebP image paths, and DO NOTHING', () => {
       const target = SEED_TARGETS.find((t) => t.name === 'programs')!;
       const sql = fs.readFileSync(target.filePath, 'utf-8');
 
@@ -63,12 +63,8 @@ describe('SQL Seed Files Integrity', () => {
       expect(sql).toContain("'banquet'");
       expect(sql).toContain("'sasehacks'");
       expect(sql).toContain("'sweet'");
-      expect(sql).toContain(
-        'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/interns.webp',
-      );
-      expect(sql).toContain(
-        'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/banquet.webp',
-      );
+      expect(sql).toContain('programs/interns.webp');
+      expect(sql).toContain('programs/banquet.webp');
       expect(sql).toContain('SWEET Beginner Team');
       expect(sql).toContain('SASE Mobile Team');
       expect(sql).toContain('on conflict (slug) do update set');
@@ -77,7 +73,7 @@ describe('SQL Seed Files Integrity', () => {
   });
 
   describe('04_resources.sql', () => {
-    it('contains curated resources with full CDN WebP assets and updates image_url on conflict', () => {
+    it('contains curated resources with WebP image paths and updates image_url on conflict', () => {
       const target = SEED_TARGETS.find((t) => t.name === 'resources')!;
       const sql = fs.readFileSync(target.filePath, 'utf-8');
 
@@ -93,12 +89,8 @@ describe('SQL Seed Files Integrity', () => {
       expect(sql).toContain("'Board Office Hours'");
       expect(sql).toContain("'26-27 Google Calendar'");
       expect(sql).toContain("'Resume Template'");
-      expect(sql).toContain(
-        'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/resources/linktree.webp',
-      );
-      expect(sql).toContain(
-        'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/resources/freshman-faq.webp',
-      );
+      expect(sql).toContain('resources/linktree.webp');
+      expect(sql).toContain('resources/freshman-faq.webp');
       expect(sql).toContain('on conflict (name) do update set');
       expect(sql).toContain('image_url = excluded.image_url');
     });

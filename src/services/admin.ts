@@ -1,13 +1,18 @@
 // Officer-only data access. The database enforces who can do what (is_officer
 // policies and RPCs); these functions only shape requests and responses.
+import { getImagesBaseUrl } from '@/lib/env';
 import { supabase } from '@/lib/supabase';
 import { normalizeLinkUrl } from '@/lib/eventDraft';
 import { prepareFlyer } from '@/lib/flyerImage';
+import type { ApplicationDraft } from '@/lib/programApplication';
+import type { Database } from '@/types/supabase';
 import type {
   AdminEventSummary,
+  AdminProgram,
   AttendanceRow,
   EventDraft,
   MemberSearchResult,
+  PhotoSource,
 } from '@/types/admin';
 
 const FLYER_BUCKET = 'public-assets';
@@ -40,6 +45,7 @@ export async function saveEvent(draft: EventDraft, eventId?: string): Promise<st
     type: draft.type,
     starts_at: draft.startsAt.toISOString(),
     ends_at: draft.endsAt.toISOString(),
+    signup_closes_at: draft.signupClosesAt?.toISOString() ?? null,
     location_name: draft.locationName.trim(),
     address: draft.address.trim() || null,
     description: draft.description.trim() || null,
@@ -115,27 +121,43 @@ export async function deleteEvent(eventId: string): Promise<void> {
   }
 }
 
+/** Uploads a flyer to UploadThing through the officer-only flyer-upload function. */
+async function uploadFlyerToUploadThing(eventId: string, body: ArrayBuffer): Promise<string> {
+  const { data, error } = await supabase.functions.invoke<{ url: string }>('flyer-upload', {
+    body,
+    headers: { 'Content-Type': 'image/webp', 'x-event-id': eventId },
+  });
+  if (error || !data?.url) throw error ?? new Error("The flyer didn't upload. Try again.");
+  return data.url;
+}
+
+/** Uploads a flyer to Supabase storage, for setups without R2. */
+async function uploadFlyerToSupabase(eventId: string, body: ArrayBuffer): Promise<string> {
+  const path = `${FLYER_FOLDER}/${eventId}/${Date.now()}.webp`;
+  const { error } = await supabase.storage
+    .from(FLYER_BUCKET)
+    // Each upload gets a new name, so phones and the CDN can keep it for a year.
+    .upload(path, body, { contentType: 'image/webp', cacheControl: String(365 * 24 * 60 * 60) });
+  if (error) throw error;
+  return supabase.storage.from(FLYER_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
 /**
- * Converts a picked photo to a WebP under 500 KB, uploads it and points the
- * event at it. Returns the flyer's public URL.
+ * Converts a picked photo to a WebP under 500 KB, uploads it (to UploadThing
+ * when the app's images live there, so members' downloads are free) and points
+ * the event at it. Returns the flyer's public URL.
  */
 export async function uploadEventFlyer(
   eventId: string,
   image: { uri: string; width: number },
 ): Promise<string> {
   const body = await prepareFlyer(image.uri, image.width);
-  const path = `${FLYER_FOLDER}/${eventId}/${Date.now()}.webp`;
-
-  const { error: uploadError } = await supabase.storage
-    .from(FLYER_BUCKET)
-    .upload(path, body, { contentType: 'image/webp' });
-  if (uploadError) throw uploadError;
+  const publicUrl = getImagesBaseUrl()
+    ? await uploadFlyerToUploadThing(eventId, body)
+    : await uploadFlyerToSupabase(eventId, body);
 
   // Stored as a full URL: event screens (including older app builds) load
   // flyer_url as-is rather than resolving bucket paths.
-  const {
-    data: { publicUrl },
-  } = supabase.storage.from(FLYER_BUCKET).getPublicUrl(path);
   const { error } = await supabase
     .from('events')
     .update({ flyer_url: publicUrl })
@@ -189,4 +211,99 @@ export async function searchMembers(query: string): Promise<MemberSearchResult[]
     username: member.username,
     avatarUrl: member.avatar_url,
   }));
+}
+
+const PHOTO_SOURCE_COLUMNS = 'id, url, status, last_result, last_synced_at';
+
+/** Photo folder links officers have added, newest first. */
+/** The photo folder linked to an event, with what its last import did. */
+export async function getEventPhotoFolder(eventId: string): Promise<PhotoSource | null> {
+  const { data, error } = await supabase
+    .from('photo_sources')
+    .select(PHOTO_SOURCE_COLUMNS)
+    .eq('event_id', eventId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Links an event to its photo folder (or unlinks it with an empty link). The
+ * photo sync imports the folder's photos into this event, resized to WebP with
+ * thumbnails, and keeps importing new ones. Photos already imported stay when
+ * the link changes or is removed. Returns the folder now linked.
+ */
+export async function setEventPhotoFolder(
+  eventId: string,
+  url: string,
+  current: PhotoSource | null,
+): Promise<PhotoSource | null> {
+  const next = url.trim() ? normalizeLinkUrl(url) : '';
+  if (next === (current?.url ?? '')) return current;
+
+  if (current) {
+    const { error } = await supabase.from('photo_sources').delete().eq('id', current.id);
+    if (error) throw error;
+  }
+  if (!next) return null;
+
+  const { data, error } = await supabase
+    .from('photo_sources')
+    .insert({ url: next, event_id: eventId })
+    .select(PHOTO_SOURCE_COLUMNS)
+    .single();
+  if (error) {
+    if (error.code === '23505')
+      throw new Error('That photo folder is already linked to another event.');
+    if (error.code === '23514')
+      throw new Error('Paste the full https:// link to the photo folder.');
+    throw error;
+  }
+  return data;
+}
+
+/** Active programs, in their display order, with their application window. */
+export async function listAdminPrograms(): Promise<AdminProgram[]> {
+  const { data, error } = await supabase
+    .from('programs')
+    .select('id, name, parent_id, application_url, opens_at, closes_at')
+    .eq('is_active', true)
+    .order('display_order')
+    .order('name');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getAdminProgram(programId: string): Promise<AdminProgram | null> {
+  const { data, error } = await supabase
+    .from('programs')
+    .select('id, name, parent_id, application_url, opens_at, closes_at')
+    .eq('id', programId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Opens, reschedules or closes a program's applications. An empty link with no
+ * dates closes them. The database checks the caller is an officer.
+ */
+export async function setProgramApplication(
+  programId: string,
+  draft: ApplicationDraft,
+): Promise<void> {
+  const url = draft.url.trim();
+  // Generated types mark every argument as a string, but the function takes
+  // null dates (null clears them).
+  type Args = Database['public']['Functions']['set_program_application']['Args'];
+  const args = {
+    p_program_id: programId,
+    p_application_url: url ? normalizeLinkUrl(url) : '',
+    p_opens_at: draft.opensAt?.toISOString() ?? null,
+    p_closes_at: draft.closesAt?.toISOString() ?? null,
+  } as unknown as Args;
+  const { error } = await supabase.rpc('set_program_application', args);
+  if (error) throw error;
 }

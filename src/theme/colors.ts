@@ -12,7 +12,8 @@ export type Colors = {
     success: { primary: string };
     warning: { primary: string };
     danger: { primary: string };
-    media: { scrim: string; backdrop: string };
+    // `light` is a white surface over brand color or media; it stays white in dark mode.
+    media: { scrim: string; backdrop: string; light: string };
   };
   // text, icons
   content: {
@@ -67,7 +68,7 @@ export const lightColors: Colors = {
     success: { primary: p.green[500] },
     warning: { primary: p.yellow[400] },
     danger: { primary: p.red[500] },
-    media: { scrim: p.black[600], backdrop: p.black[1000] },
+    media: { scrim: p.black[600], backdrop: p.black[1000], light: p.white[1000] },
   },
   content: {
     onBase: {
@@ -132,7 +133,7 @@ export const darkColors: Colors = {
     success: { primary: p.green[800] },
     warning: { primary: p.yellow[400] },
     danger: { primary: p.red[500] },
-    media: { scrim: p.black[600], backdrop: p.black[1000] },
+    media: { scrim: p.black[600], backdrop: p.black[1000], light: p.white[1000] },
   },
   content: {
     onBase: {

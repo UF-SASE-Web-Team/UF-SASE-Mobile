@@ -32,6 +32,7 @@ describe('EventCard', () => {
     points_value: 3,
     checkin_opens_at: null,
     checkin_closes_at: null,
+    signup_closes_at: null,
     created_at: new Date().toISOString(),
     program_id: null,
     rsvp: null,

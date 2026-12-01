@@ -29,6 +29,7 @@ describe('HappeningNowCard', () => {
     ends_at: new Date(now + 3600000).toISOString(),
     checkin_opens_at: new Date(now - 3600000).toISOString(),
     checkin_closes_at: new Date(now + 3600000).toISOString(),
+    signup_closes_at: null,
     location_name: 'Reitz Union',
     address: 'Gainesville, FL',
     lat: null,

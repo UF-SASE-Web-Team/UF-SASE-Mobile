@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(6);
 
 create temp table ids as
 select
@@ -16,18 +16,11 @@ from ids;
 select set_config('request.jwt.claim.sub', (select member::text from ids), true);
 set local role authenticated;
 
-select throws_ok(
-  $$select checkin_code from public.events$$,
-  '42501',
-  null,
-  'Members cannot read check-in codes'
-);
-
-select throws_ok(
+-- Known, accepted leak until app v1.1.0 is retired (see 20261126193102):
+-- members can still read codes from the table, because v1.1.0 selects `*`.
+select lives_ok(
   $$select * from public.events$$,
-  '42501',
-  null,
-  'Members cannot select every column, which would include the code'
+  'App v1.1.0 can still load events by selecting every column'
 );
 
 select is(

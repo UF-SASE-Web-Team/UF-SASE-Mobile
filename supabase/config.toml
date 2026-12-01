@@ -32,7 +32,8 @@ sql_paths = [
   "seeds/05_reviewer_accounts.sql",
   "seeds/06_events.sql",
   "seeds/07_check_ins.sql",
-  "seeds/08_officer_account.sql"
+  "seeds/08_officer_account.sql",
+  "seeds/09_signup_deadlines.sql"
 ]
 
 [realtime]
@@ -157,3 +158,7 @@ enabled = true
 
 [functions.google-form-checkin]
 verify_jwt = false
+
+# Officer-only (checked inside); needs a signed-in session.
+[functions.flyer-upload]
+verify_jwt = true

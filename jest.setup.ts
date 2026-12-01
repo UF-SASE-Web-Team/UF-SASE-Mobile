@@ -1,4 +1,5 @@
 import '@testing-library/react-native';
+import 'react-native-gesture-handler/jestSetup';
 import React from 'react';
 
 process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://mock.supabase.co';
@@ -176,4 +177,44 @@ jest.mock('@react-native-masked-view/masked-view', () => {
   return jest.fn(({ maskElement, children, ...props }: any) =>
     React.createElement(View, props, maskElement),
   );
+});
+
+// Mock expo-audio. Each hook call keeps one stable player (like the real hook);
+// every player is listed on `__players` so tests can check what was played.
+jest.mock('expo-audio', () => {
+  const React = require('react');
+  const players: { source: unknown; play: jest.Mock; seekTo: jest.Mock; pause: jest.Mock }[] = [];
+  return {
+    __players: players,
+    useAudioPlayer: jest.fn((source: unknown) =>
+      React.useMemo(() => {
+        const player = {
+          source,
+          play: jest.fn(),
+          pause: jest.fn(),
+          seekTo: jest.fn().mockResolvedValue(undefined),
+        };
+        players.push(player);
+        return player;
+      }, [source]),
+    ),
+    setAudioModeAsync: jest.fn().mockResolvedValue(undefined),
+  };
+});
+
+// Capturing a view and the native share sheet need native code.
+jest.mock('react-native-view-shot', () => ({
+  captureRef: jest.fn().mockResolvedValue('file:///tmp/wrapped.jpg'),
+}));
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: jest.fn().mockResolvedValue(true),
+  shareAsync: jest.fn().mockResolvedValue(undefined),
+}));
+
+// Reanimated and its worklets runtime need native code; use their official mocks.
+// useReducedMotion is missing from the Reanimated mock, so it is added here.
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+jest.mock('react-native-reanimated', () => {
+  const mock = require('react-native-reanimated/mock');
+  return { ...mock, useReducedMotion: () => false };
 });

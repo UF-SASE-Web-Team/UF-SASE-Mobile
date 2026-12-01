@@ -10,6 +10,7 @@ import { EventCheckInModal } from '@/components/events/EventCheckInModal';
 import { EventContactsSection } from '@/components/events/EventContactsSection';
 import { EventDetailHeader } from '@/components/events/EventDetailHeader';
 import { EventDetailMeta } from '@/components/events/EventDetailMeta';
+import { EventGallerySection } from '@/components/events/EventGallerySection';
 import { EventFlyerViewer } from '@/components/events/EventFlyerViewer';
 import { EventLinksSection } from '@/components/events/EventLinksSection';
 import { BackButton } from '@/components/ui/BackButton';
@@ -35,6 +36,8 @@ export default function EventDetailScreen() {
     isRsvped,
     hasCheckedIn,
     isCheckinStarted,
+    signupLabel,
+    isSignupClosed,
     isBottomButtonVisible,
     formattedDate,
     formattedTimeWithDoors,
@@ -166,6 +169,7 @@ export default function EventDetailScreen() {
             isRsvped={isRsvped}
             hasCheckedIn={hasCheckedIn}
             isCheckinStarted={isCheckinStarted}
+            isSignupClosed={isSignupClosed}
             onRsvpPress={handleRsvpPress}
           />
 
@@ -174,6 +178,7 @@ export default function EventDetailScreen() {
             formattedTimeWithDoors={formattedTimeWithDoors}
             locationName={event.location_name}
             address={event.address}
+            signupLabel={signupLabel}
             onLocationPress={handleLocationPress}
           />
 
@@ -186,6 +191,7 @@ export default function EventDetailScreen() {
           />
 
           <EventLinksSection links={event.links} style={styles.linksSection} />
+          <EventGallerySection eventId={event.id} style={styles.linksSection} />
           <EventContactsSection program={event.program} />
 
           {isOfficer && (

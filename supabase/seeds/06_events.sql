@@ -340,6 +340,7 @@ THE ZOMBIES ARE COMING FOR YOUR BRAINS!!! 🧠Get ready for our MENTOR-MENTEE SH
 WILL YOUR GARDEN SURVIVE THE ZOMBIE APOCALYPSE?? 🌻🧟
 
 If you have any questions, please contact Sriya Boggavarapu (@Sriya Boggavarapu | SERC) or Saee Joshi (@Saee | Science) on Discord.', 'social', '2026-11-06T00:00:00.000Z'::timestamptz, '2026-11-06T01:30:00.000Z'::timestamptz, 'TBD', NULL, NULL, NULL, 1),
+  ('60991a0e-da15-456a-a13f-300dbdbfb4f5', 'KUSA x JSA x SASE Volleyball Social', NULL, 'sports', '2026-11-06T19:30:00.000Z'::timestamptz, '2026-11-06T21:30:00.000Z'::timestamptz, 'TBD', NULL, NULL, NULL, 1),
   ('8692e440-f8b7-4f51-add7-f8b1be894966', 'SASE-ian Games', 'SASEian Games
 
 Represent your country and go for the gold! 🏅 Join SASE for our Asian Games-themed Field Day! 🌏🔥 Bring your competitive spirit and represent your country team as we battle it out in high-stakes games: 🥏 Ultimate Frisbee 🤾 Dodgeball 💪 Tug of War 🏃 Relay Races ⚽ Casual Sports & Lawn GamesTop performers and standout teams will bring home MVP awards, SASE merch, and most importantly, the right to punish a board member!🎯🥧 Wear comfortable athletic clothes and bring your game face!🥇🥈🥉
@@ -383,7 +384,7 @@ We will have a few experienced mentors on hand to help guide players through the
 
 Have Questions?
 
-If you have any questions or need more info, please reach out to Carol Shang @Carol Shang | Sports Coordinator, or Andrew Lo @Andrew Lo | Sports Coordinator.', 'sports', '2026-11-13T19:30:00.000Z'::timestamptz, '2026-11-13T21:00:00.000Z'::timestamptz, 'Southwest Recreation Center    Have Questions?', NULL, NULL, NULL, 1),
+If you have any questions or need more info, please reach out to Carol Shang @Carol Shang | Sports Coordinator, or Andrew Lo @Andrew Lo | Sports Coordinator.', 'sports', '2026-11-13T19:30:00.000Z'::timestamptz, '2026-11-13T21:00:00.000Z'::timestamptz, 'Southwest Recreation Center', NULL, NULL, NULL, 1),
   ('f2b7222f-c4e5-4c5b-aad2-e3e3a7b800b4', 'SASE Blood Drive', 'SASE Blood Drive
 
 What if you had the power to save three lives in just one hour? 🤔 Well here is your chance! 🫵 Service Committee is partnering with LifeSouth to host a blood drive on Friday, November 13th. (ooh spooky!)

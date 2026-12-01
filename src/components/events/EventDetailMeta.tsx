@@ -11,6 +11,8 @@ export interface EventDetailMetaProps {
   formattedTimeWithDoors: string;
   locationName?: string | null;
   address?: string | null;
+  /** e.g. "Sign up by Wed, Dec 2, 12:00 AM". */
+  signupLabel?: string | null;
   onLocationPress?: () => void;
 }
 
@@ -19,6 +21,7 @@ export function EventDetailMeta({
   formattedTimeWithDoors,
   locationName,
   address,
+  signupLabel,
   onLocationPress,
 }: EventDetailMetaProps) {
   const { colors } = useTheme();
@@ -61,6 +64,19 @@ export function EventDetailMeta({
           />
           <Text variant="body" color={colors.content.onBase.primary}>
             {formattedTimeWithDoors}
+          </Text>
+        </View>
+      )}
+
+      {Boolean(signupLabel) && (
+        <View style={styles.metaRow}>
+          <Ionicons
+            name="hourglass-outline"
+            size={iconSize.md}
+            color={colors.content.onBase.secondary}
+          />
+          <Text variant="body" color={colors.content.onBase.primary}>
+            {signupLabel}
           </Text>
         </View>
       )}

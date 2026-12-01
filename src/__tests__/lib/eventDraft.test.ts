@@ -1,4 +1,5 @@
 import {
+  defaultSignupDeadline,
   draftFromEvent,
   emptyEventDraft,
   moveStart,
@@ -39,6 +40,47 @@ describe('event drafts', () => {
     expect(
       validateEventDraft({ ...emptyEventDraft(now), title: 'GBM', locationName: 'Reitz' }),
     ).toEqual({});
+  });
+
+  it('has no sign-up deadline unless one is added, and suggests the day before', () => {
+    const draft = emptyEventDraft(now);
+    expect(draft.signupClosesAt).toBeNull();
+    expect(defaultSignupDeadline(draft)).toEqual(new Date(2026, 10, 19, 15, 0));
+  });
+
+  it('rejects a sign-up deadline after the event ends', () => {
+    const draft = { ...emptyEventDraft(now), title: 'GBM', locationName: 'Reitz' };
+    expect(
+      validateEventDraft({ ...draft, signupClosesAt: new Date(draft.endsAt.getTime() + 60_000) }),
+    ).toEqual({ signupClosesAt: expect.any(String) });
+    expect(validateEventDraft({ ...draft, signupClosesAt: draft.startsAt })).toEqual({});
+  });
+
+  it('needs a full link for the photo folder', () => {
+    const draft = { ...emptyEventDraft(now), title: 'GBM', locationName: 'Reitz' };
+    expect(validateEventDraft({ ...draft, photoFolderUrl: 'not a link' })).toEqual({
+      photoFolderUrl: expect.any(String),
+    });
+    expect(validateEventDraft({ ...draft, photoFolderUrl: 'nas.example/s/abc' })).toEqual({});
+  });
+
+  it('reads an existing sign-up deadline when editing', () => {
+    const draft = draftFromEvent(
+      {
+        id: 'e1',
+        title: 'GBM',
+        type: 'gbm',
+        starts_at: '2026-11-20T23:00:00Z',
+        ends_at: '2026-11-21T00:00:00Z',
+        signup_closes_at: '2026-11-19T23:00:00Z',
+        location_name: 'Reitz',
+        points_value: 2,
+        rsvp: null,
+        links: [],
+      } as unknown as EventWithDetails,
+      '123456',
+    );
+    expect(draft.signupClosesAt).toEqual(new Date('2026-11-19T23:00:00Z'));
   });
 
   it('marks the event RSVP link when editing', () => {

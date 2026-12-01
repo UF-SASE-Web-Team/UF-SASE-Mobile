@@ -14,6 +14,8 @@ interface EventDetailHeaderProps {
   isRsvped: boolean;
   hasCheckedIn: boolean;
   isCheckinStarted: boolean;
+  /** Past the sign-up deadline: no new RSVPs, but members who signed up can still cancel. */
+  isSignupClosed?: boolean;
   onRsvpPress: () => void;
 }
 
@@ -24,6 +26,7 @@ export function EventDetailHeader({
   isRsvped,
   hasCheckedIn,
   isCheckinStarted,
+  isSignupClosed = false,
   onRsvpPress,
 }: EventDetailHeaderProps) {
   const { colors } = useTheme();
@@ -39,7 +42,21 @@ export function EventDetailHeader({
           {title}
         </Text>
 
-        {!hasCheckedIn && !isCheckinStarted && rsvpEnabled && (
+        {!hasCheckedIn && !isCheckinStarted && rsvpEnabled && isSignupClosed && !isRsvped && (
+          <View
+            style={[styles.rsvpButton, styles.rsvpButtonClosed]}
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel="Sign-ups closed"
+            accessibilityState={{ disabled: true }}
+          >
+            <Text variant="bodyStrong" color={colors.content.onBase.secondary} numberOfLines={1}>
+              Closed
+            </Text>
+          </View>
+        )}
+
+        {!hasCheckedIn && !isCheckinStarted && rsvpEnabled && !(isSignupClosed && !isRsvped) && (
           <Pressable
             style={({ pressed }) => [
               styles.rsvpButton,
@@ -105,6 +122,10 @@ const createStyles = (colors: Colors) =>
     rsvpButtonActive: {
       backgroundColor: colors.surface.success.primary,
       borderColor: colors.surface.success.primary,
+    },
+    rsvpButtonClosed: {
+      backgroundColor: colors.surface.base.secondary,
+      borderColor: colors.border.base.subtle,
     },
     rsvpButtonPressed: {
       opacity: 0.75,

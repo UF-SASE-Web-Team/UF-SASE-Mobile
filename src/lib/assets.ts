@@ -1,4 +1,4 @@
-import { getSupabaseEnvironment } from '@/lib/env';
+import { getImagesBaseUrl, getSupabaseEnvironment } from '@/lib/env';
 
 export const GRAPHICS = {
   rings: require('@/assets/graphics/rings.webp'),
@@ -11,16 +11,22 @@ export type GraphicAssetKey = keyof typeof GRAPHICS;
 const PUBLIC_ASSETS_BUCKET = 'public-assets';
 
 /**
- * Image columns hold either an absolute URL or a path inside the `public-assets`
- * storage bucket (e.g. `programs/interns.webp`). Paths resolve against the Supabase
- * project the app is configured for, so the same row works in every environment.
+ * Image columns hold either an absolute URL or a path inside the image bucket
+ * (e.g. `programs/interns.webp`). Paths resolve against UploadThing when
+ * EXPO_PUBLIC_IMAGES_URL is set (free downloads; files are named by their path
+ * with slashes as underscores, see scripts/lib/image-store.ts), otherwise
+ * against the Supabase project's `public-assets` bucket, so the same row works
+ * in every environment.
  */
 export function resolveAssetUrl(value: string | null): string | null {
   const path = value?.trim();
   if (!path) return null;
   if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return path;
+  const key = path.replace(/^\/+/, '');
+  const imagesUrl = getImagesBaseUrl();
+  if (imagesUrl) return `${imagesUrl}/${key.replace(/\//g, '_')}`;
   const { supabaseUrl } = getSupabaseEnvironment();
-  return `${supabaseUrl}/storage/v1/object/public/${PUBLIC_ASSETS_BUCKET}/${path.replace(/^\/+/, '')}`;
+  return `${supabaseUrl}/storage/v1/object/public/${PUBLIC_ASSETS_BUCKET}/${key}`;
 }
 
 /**

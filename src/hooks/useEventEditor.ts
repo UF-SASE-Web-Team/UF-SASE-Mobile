@@ -3,9 +3,15 @@ import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { draftFromEvent, emptyEventDraft, moveStart, validateEventDraft } from '@/lib/eventDraft';
 import { getFriendlyErrorMessage } from '@/lib/errors';
-import { deleteEvent, saveEvent, uploadEventFlyer } from '@/services/admin';
+import {
+  deleteEvent,
+  getEventPhotoFolder,
+  saveEvent,
+  setEventPhotoFolder,
+  uploadEventFlyer,
+} from '@/services/admin';
 import { getEvent, getEventCheckinCode } from '@/services/events';
-import type { EventDraft } from '@/types/admin';
+import type { EventDraft, PhotoSource } from '@/types/admin';
 
 type PendingFlyer = { uri: string; width: number };
 
@@ -21,15 +27,23 @@ export function useEventEditor(eventId: string | undefined) {
   const [pendingFlyer, setPendingFlyer] = useState<PendingFlyer | null>(null);
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [photoFolder, setPhotoFolder] = useState<PhotoSource | null>(null);
 
   useEffect(() => {
     if (!eventId) return;
     let active = true;
-    Promise.all([getEvent(eventId), getEventCheckinCode(eventId)])
-      .then(([event, checkinCode]) => {
+    Promise.all([getEvent(eventId), getEventCheckinCode(eventId), getEventPhotoFolder(eventId)])
+      .then(([event, checkinCode, folder]) => {
         if (!active) return;
-        if (event) setDraft(draftFromEvent(event, checkinCode ?? ''));
-        else setLoadError('Event not found.');
+        if (!event) {
+          setLoadError('Event not found.');
+          return;
+        }
+        setPhotoFolder(folder);
+        setDraft({
+          ...draftFromEvent(event, checkinCode ?? ''),
+          photoFolderUrl: folder?.url ?? '',
+        });
       })
       .catch((cause) => {
         if (active) setLoadError(getFriendlyErrorMessage(cause, 'Could not load this event.'));
@@ -80,6 +94,7 @@ export function useEventEditor(eventId: string | undefined) {
     setSaveError(null);
     try {
       const id = await saveEvent(draft, eventId);
+      setPhotoFolder(await setEventPhotoFolder(id, draft.photoFolderUrl, photoFolder));
       if (pendingFlyer) {
         const flyerUrl = await uploadEventFlyer(id, pendingFlyer);
         setPendingFlyer(null);
@@ -117,6 +132,7 @@ export function useEventEditor(eventId: string | undefined) {
     errors,
     change,
     pendingFlyerUri: pendingFlyer?.uri ?? null,
+    photoFolder,
     pickFlyer,
     removeFlyer,
     busy,

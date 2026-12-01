@@ -11,14 +11,14 @@ values
     'Interns', 'interns', 'events_and_committees', 10,
     $$Plan SASE events, shadow the board, and build leadership skills$$,
     $$SASE Interns collaborate directly with board members in committees to plan events for the SASE community. Interns gain a behind-the-scenes look at how SASE operates and, in the process, are given the opportunity to develop their professional and leadership skills$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/interns.webp',
+    'programs/interns.webp',
     null, null, null
   ),
   (
     'Banquet', 'banquet', 'events_and_committees', 20,
     $$Join one of four committees at SASE's annual Winter or Spring banquets.$$,
     $$There are four committees to choose from: Programming, Logistics, Decorations, and Marketing! More details of each committee are listed within the application form.$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/banquet.webp',
+    'programs/banquet.webp',
     'https://docs.google.com/forms/d/e/1FAIpQLSf8OD4MnelC-gTpInHFe13yentfdKlLaDrSV5kGSRdY-gnoMA/viewform?usp=header',
     null,
     '2026-10-19 23:59:00 America/New_York'
@@ -27,21 +27,21 @@ values
     'SASEHacks', 'sasehacks', 'events_and_committees', 30,
     $$Join the organizing team for SASE's annual hackathon.$$,
     $$SASEHacks is a 24-hour hackathon where students from any university can learn new skills, network, attend workshops, build innovative projects, and compete for exciting category prizes.$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/sasehacks.webp',
+    'programs/sasehacks.webp',
     null, null, null
   ),
   (
     'SASE Projects', 'projects', 'technical_and_research', 10,
     $$Pitch or join a technical or research project and build hands-on skills in a small team.$$,
     $$SASE Projects brings together small, multidisciplinary groups of 5–6 students to design and execute approachable technical and research initiatives. Members of all majors and skill levels "learn by doing," building hands-on technical and project management experience to highlight on their resumes.$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/projects.webp',
+    'programs/projects.webp',
     null, null, null
   ),
   (
     'Gator Rover', 'gator-rover', 'technical_and_research', 20,
     $$Build a robot for NASA’s Lunabotics competition$$,
     $$The SASE Engineering Team works together on a year-long project to explore technical creativity and problem-solving. Members gain hands-on experience, sharpen engineering and collaboration skills, and build impactful projects while growing in a supportive team environment.$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/gator-rover.webp',
+    'programs/gator-rover.webp',
     null, null, null
   ),
   (
@@ -50,7 +50,7 @@ values
     $$Beginner Team: For everyone interested in learning how to build software and gain foundational skills!
 Mobile Team: For those that want to create the Live UF SASE mobile app!
 Externship Team: For those who want to get mentorship and connect with a startup/company while building projects!$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/sweet.webp',
+    'programs/sweet.webp',
     null, null, null
   ),
   (
@@ -59,14 +59,14 @@ Externship Team: For those who want to get mentorship and connect with a startup
     $$SASE PCR is a semester-long research development program designed to provide new undergraduate students to research with an accessible, structured pathway into the research process.
 
 Accepted participants will be organized into small Research Cohorts according to their broader areas of interest. Within these cohorts, each participant will develop and pursue an individual research project with guidance from program facilitators.$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/pcr.webp',
+    'programs/pcr.webp',
     null, null, null
   ),
   (
     'Mentor Mentee', 'mentor-mentee', 'community', 10,
     $$Get paired with a mentor, complete challenges together, and earn points.$$,
     $$SASE's Mentor-Mentee Program allows underclassmen to build a close-knit community within SASE through their mentor and mentee groups. By participating in M&M challenges, socials, and professional development, mentorship provides underclassmen the chance to find their footing in SASE and college life.$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/mentor-mentee.webp',
+    'programs/mentor-mentee.webp',
     null, null, null
   ),
   (
@@ -75,7 +75,7 @@ Accepted participants will be organized into small Research Cohorts according to
     $$Join our student-led science volunteering group and help bring hands-on STEM experiences to young students at local schools!
 
 As a volunteer, you will work with other students to design and prepare fun science demonstrations and share them with kids in a fun way! Our goal is to make science feel creative, approachable, and fun!$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/community-outreach.webp',
+    'programs/community-outreach.webp',
     'https://discord.gg/G6bYG6gkd2',
     null, null
   ),
@@ -83,7 +83,7 @@ As a volunteer, you will work with other students to design and prepare fun scie
     'Sports', 'sports', 'community', 30,
     $$Play UF intramurals and casual pick-up games with SASE.$$,
     $$SASE Intramurals offer sports like Volleyball, Soccer, Basketball, Ultimate Frisbee, and Pickleball year-round. It’s a fun way to meet new people, stay active, and enjoy friendly competition—no experience needed!$$,
-    'https://lbauzxflhubvbnrkbprp.supabase.co/storage/v1/object/public/public-assets/programs/sports.webp',
+    'programs/sports.webp',
     null, null, null
   ),
   (

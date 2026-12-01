@@ -37,6 +37,7 @@ describe('EventDetailScreen', () => {
   const mockUser = { id: 'test-user-id', email: 'test@example.com' };
 
   beforeEach(() => {
+    (eventsService.getEventPhotos as jest.Mock).mockResolvedValue([]);
     jest.clearAllMocks();
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     (useAuth as jest.Mock).mockReturnValue({ user: mockUser });
@@ -172,6 +173,35 @@ describe('EventDetailScreen', () => {
 
       expect(await screen.findByRole('button', { name: 'RSVP to event' })).toBeTruthy();
       expect(openURLSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('After the sign-up deadline', () => {
+    const closedEvent = {
+      ...baseEvent,
+      signup_closes_at: new Date(Date.now() - 3600 * 1000).toISOString(), // closed an hour ago
+    };
+
+    it('closes RSVPs for members who have not signed up', async () => {
+      (eventsService.getEvent as jest.Mock).mockResolvedValue(closedEvent);
+
+      await renderScreen();
+
+      const closed = await screen.findByRole('button', { name: 'Sign-ups closed' });
+      expect(closed.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+      expect(screen.queryByRole('button', { name: 'RSVP to event' })).toBeNull();
+    });
+
+    it('still lets members who signed up cancel', async () => {
+      (eventsService.getEvent as jest.Mock).mockResolvedValue({ ...closedEvent, is_rsvped: true });
+      (eventsService.toggleEventRsvp as jest.Mock).mockResolvedValue(false);
+      const user = userEvent.setup();
+
+      await renderScreen();
+      await user.press(await screen.findByRole('button', { name: 'Cancel RSVP' }));
+
+      expect(eventsService.toggleEventRsvp).toHaveBeenCalledWith('event-1');
+      expect(await screen.findByRole('button', { name: 'Sign-ups closed' })).toBeTruthy();
     });
   });
 

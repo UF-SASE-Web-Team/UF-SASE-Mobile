@@ -4,13 +4,20 @@ import { DateTimeField } from '@/components/admin/DateTimeField';
 import { EventLinksEditor } from '@/components/admin/EventLinksEditor';
 import { EventTypePicker } from '@/components/admin/EventTypePicker';
 import { FlyerPicker } from '@/components/admin/FlyerPicker';
+import { OptionalDateTimeField } from '@/components/admin/OptionalDateTimeField';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/context/ThemeContext';
-import { CHECKIN_CODE_LENGTH, MAX_EVENT_POINTS, randomCheckinCode } from '@/lib/eventDraft';
+import {
+  CHECKIN_CODE_LENGTH,
+  defaultSignupDeadline,
+  MAX_EVENT_POINTS,
+  randomCheckinCode,
+} from '@/lib/eventDraft';
 import { space } from '@/theme';
-import type { EventDraft } from '@/types/admin';
+import { photoFolderStatus } from '@/lib/photoFolderStatus';
+import type { EventDraft, PhotoSource } from '@/types/admin';
 
 interface EventEditorFormProps {
   draft: EventDraft;
@@ -19,6 +26,8 @@ interface EventEditorFormProps {
   pendingFlyerUri: string | null;
   onPickFlyer: () => void;
   onRemoveFlyer: () => void;
+  /** The photo folder currently linked, with what its last import did. */
+  photoFolder?: PhotoSource | null;
   disabled: boolean;
 }
 
@@ -64,9 +73,11 @@ export function EventEditorForm({
   pendingFlyerUri,
   onPickFlyer,
   onRemoveFlyer,
+  photoFolder = null,
   disabled,
 }: EventEditorFormProps) {
   const { colors } = useTheme();
+  const folderStatus = photoFolderStatus(photoFolder);
 
   return (
     <View style={styles.form}>
@@ -104,6 +115,17 @@ export function EventEditorForm({
       <Text variant="bodySm" color={colors.content.onBase.secondary}>
         Check-in opens 30 minutes before the start and closes 30 minutes after the end.
       </Text>
+
+      <OptionalDateTimeField
+        label="Sign-up Deadline"
+        value={draft.signupClosesAt}
+        onChange={(value) => change('signupClosesAt', value)}
+        suggested={() => defaultSignupDeadline(draft)}
+        emptyHint="Without one, members can RSVP until check-in opens."
+        hint="Members can't RSVP after this, but can still cancel."
+        error={errors.signupClosesAt}
+        disabled={disabled}
+      />
 
       <Field label="Location" hint="Shown on the event card, so keep it short.">
         <Input
@@ -192,6 +214,34 @@ export function EventEditorForm({
         onRemove={onRemoveFlyer}
         disabled={disabled}
       />
+      <Field
+        label="Photo folder"
+        optional
+        hint="Share link to this event's folder on the SASE NAS. Photos are imported into the event's gallery, resized automatically."
+      >
+        <Input
+          accessibilityLabel="Photo folder"
+          placeholder="e.g. https://…/s/…?dir=/Fall 2026/11-18-2026 GBM 4"
+          value={draft.photoFolderUrl}
+          onChangeText={(text) => change('photoFolderUrl', text)}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          editable={!disabled}
+          error={errors.photoFolderUrl}
+        />
+        {folderStatus ? (
+          <Text
+            variant="bodySmStrong"
+            color={
+              folderStatus.failed ? colors.content.accent.primary : colors.content.onBase.secondary
+            }
+          >
+            {folderStatus.text}
+          </Text>
+        ) : null}
+      </Field>
+
       <EventLinksEditor
         links={draft.links}
         onChange={(links) => change('links', links)}
