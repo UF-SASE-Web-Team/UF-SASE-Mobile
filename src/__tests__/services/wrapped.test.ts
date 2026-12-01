@@ -1,9 +1,9 @@
 import { supabase } from '@/lib/supabase';
-import { getWrapped } from '@/services/wrapped';
+import { getWrapped, getWrappedSeason } from '@/services/wrapped';
 
 const mockRpc = (result: { data: unknown; error: unknown }) => {
-  const single = jest.fn().mockResolvedValue(result);
-  (supabase.rpc as jest.Mock).mockReturnValue({ single });
+  const maybeSingle = jest.fn().mockResolvedValue(result);
+  (supabase.rpc as jest.Mock).mockReturnValue({ maybeSingle });
 };
 
 describe('getWrapped', () => {
@@ -45,7 +45,7 @@ describe('getWrapped', () => {
       highlights: [{ title: 'GBM', type: 'gbm', startsAt: '2026-09-02T22:00:00Z' }],
       programs: ['Interns', 'SWEET'],
     });
-    expect(summary.firstEventPhotoUrl).toMatch(/public-assets\/event-photos\/a\.webp$/);
+    expect(summary?.firstEventPhotoUrl).toMatch(/public-assets\/event-photos\/a\.webp$/);
   });
 
   it('copes with a member who has no check-ins', async () => {
@@ -75,8 +75,31 @@ describe('getWrapped', () => {
     });
   });
 
+  it('has no recap outside the Wrapped season', async () => {
+    mockRpc({ data: null, error: null });
+    await expect(getWrapped()).resolves.toBeNull();
+  });
+
   it('passes database errors on', async () => {
     mockRpc({ data: null, error: new Error('boom') });
     await expect(getWrapped()).rejects.toThrow('boom');
+  });
+});
+
+describe('getWrappedSeason', () => {
+  afterEach(() => jest.clearAllMocks());
+
+  it('reads the term in season', async () => {
+    mockRpc({ data: { term_name: 'Fall 2026', closes_at: '2027-01-29T05:00:00Z' }, error: null });
+    await expect(getWrappedSeason()).resolves.toEqual({
+      termName: 'Fall 2026',
+      closesAt: '2027-01-29T05:00:00Z',
+    });
+    expect(supabase.rpc).toHaveBeenCalledWith('get_wrapped_season');
+  });
+
+  it('is null outside the season', async () => {
+    mockRpc({ data: null, error: null });
+    await expect(getWrappedSeason()).resolves.toBeNull();
   });
 });

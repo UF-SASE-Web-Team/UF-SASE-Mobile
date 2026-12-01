@@ -17,6 +17,11 @@ jest.mock('expo-router', () => ({
   useNavigation: jest.fn(() => ({ dispatch: jest.fn() })),
   useSegments: jest.fn(() => []),
   usePathname: jest.fn(() => ''),
+  // Runs once on mount, like a screen coming into focus.
+  useFocusEffect: jest.fn((effect: () => void | (() => void)) => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    require('react').useEffect(effect, []);
+  }),
   ThemeProvider: ({ children }: { children?: React.ReactNode }) => children ?? null,
   DarkTheme: {
     dark: true,

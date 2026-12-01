@@ -30,6 +30,8 @@ export type Database = {
           is_current: boolean;
           name: string;
           start_date: string;
+          wrapped_closes_on: string | null;
+          wrapped_opens_on: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -38,6 +40,8 @@ export type Database = {
           is_current?: boolean;
           name: string;
           start_date: string;
+          wrapped_closes_on?: string | null;
+          wrapped_opens_on?: string | null;
         };
         Update: {
           created_at?: string;
@@ -45,6 +49,8 @@ export type Database = {
           is_current?: boolean;
           name?: string;
           start_date?: string;
+          wrapped_closes_on?: string | null;
+          wrapped_opens_on?: string | null;
         };
         Relationships: [];
       };
@@ -909,6 +915,13 @@ export type Database = {
           type_counts: Json;
         }[];
       };
+      get_wrapped_season: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          closes_at: string;
+          term_name: string;
+        }[];
+      };
       has_checked_in_this_school_year: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_officer: { Args: Record<PropertyKey, never>; Returns: boolean };
       officer_check_in: {
@@ -952,13 +965,24 @@ export type Database = {
       };
       suggest_username: { Args: { p_separator?: string }; Returns: string };
       term_attendance: {
-        Args: Record<PropertyKey, never>;
+        Args: { p_ends_at: string; p_starts_at: string };
         Returns: {
           attendee: string;
           event_id: string;
         }[];
       };
       toggle_event_rsvp: { Args: { p_event_id: string }; Returns: boolean };
+      wrapped_term: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          closes_at: string;
+          ends_at: string;
+          opens_at: string;
+          starts_at: string;
+          term_id: string;
+          term_name: string;
+        }[];
+      };
     };
     Enums: {
       checkin_method: 'code' | 'qr' | 'manual';

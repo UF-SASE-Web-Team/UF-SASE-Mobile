@@ -1,7 +1,8 @@
 begin;
-select plan(11);
+select plan(19);
 
 select has_function('public', 'get_wrapped', array[]::text[], 'get_wrapped() exists');
+select has_function('public', 'get_wrapped_season', array[]::text[], 'get_wrapped_season() exists');
 
 set local role anon;
 select throws_ok(
@@ -13,9 +14,14 @@ reset role;
 
 set local role authenticated;
 select throws_ok(
-  'select * from public.term_attendance()',
+  'select * from public.term_attendance(now(), null)',
   'permission denied for function term_attendance',
   'Members cannot call the internal attendance helper'
+);
+select throws_ok(
+  'select * from public.wrapped_term()',
+  'permission denied for function wrapped_term',
+  'Members cannot call the internal season helper'
 );
 select throws_ok(
   'select * from public.form_check_ins',
@@ -25,12 +31,14 @@ select throws_ok(
 );
 reset role;
 
--- Fixture: a fresh current term so seeded data does not affect the numbers.
+-- Fixture: a fresh term whose Wrapped is open, after every seeded term so
+-- seeded data does not affect the numbers.
 update public.academic_terms set is_current = false where is_current;
-insert into public.academic_terms (id, name, start_date, is_current)
+update public.academic_terms set wrapped_opens_on = null, wrapped_closes_on = null;
+insert into public.academic_terms (id, name, start_date, is_current, wrapped_opens_on)
 values
-  ('test-term', 'Test Term', current_date - 30, true),
-  ('test-next', 'Next Term', current_date + 60, false);
+  ('test-term', 'Test Term', current_date - 30, true, current_date - 1),
+  ('test-next', 'Next Term', current_date + 60, false, null);
 
 create temp table ids as
 select
@@ -137,6 +145,58 @@ select results_eq(
   'select events_attended, points, attendance_rank, attendees from public.get_wrapped()',
   $$ values (1, 2, 3, 3) $$,
   'A member without a UFID sees only their own app check-ins'
+);
+
+-- The season: one row while open, none otherwise.
+select results_eq(
+  'select term_name from public.get_wrapped_season()',
+  $$ values ('Test Term'::text) $$,
+  'The season names the term whose Wrapped is open'
+);
+
+reset role;
+update public.academic_terms set wrapped_opens_on = current_date + 1 where id = 'test-term';
+set local role authenticated;
+
+select is_empty(
+  'select * from public.get_wrapped()',
+  'Before the window opens there is no Wrapped'
+);
+select is_empty(
+  'select * from public.get_wrapped_season()',
+  'Before the window opens there is no season'
+);
+
+-- Without dates, the window is 4 weeks before to 3 weeks after the next term
+-- starts: early in the next term, the finished term's Wrapped still shows.
+reset role;
+update public.academic_terms set wrapped_opens_on = null where id = 'test-term';
+update public.academic_terms set start_date = current_date - 1 where id = 'test-next';
+set local role authenticated;
+
+select results_eq(
+  'select term_name from public.get_wrapped()',
+  $$ values ('Test Term'::text) $$,
+  'Once the next term starts, the finished term''s Wrapped still shows'
+);
+
+reset role;
+update public.academic_terms set start_date = current_date - 23 where id = 'test-next';
+set local role authenticated;
+
+select is_empty(
+  'select * from public.get_wrapped_season()',
+  'More than 3 weeks into the next term, the season is over'
+);
+
+reset role;
+update public.academic_terms set wrapped_closes_on = current_date where id = 'test-term';
+set local role authenticated;
+
+select results_eq(
+  'select term_name from public.get_wrapped_season()',
+  $$ values ('Test Term'::text) $$,
+  'A set closing date keeps it open through that whole day'
 );
 
 select * from finish();

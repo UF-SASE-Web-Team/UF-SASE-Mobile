@@ -27,7 +27,6 @@ export default function HomePage() {
     error,
     refreshing,
     totalPoints,
-    termName,
     avatarSource,
     setFailedAvatarUrl,
     selectedCheckInEvent,
@@ -72,7 +71,7 @@ export default function HomePage() {
             />
           }
         >
-          <WrappedEntryCard termName={termName} />
+          <WrappedEntryCard />
 
           <HomeHappeningNowSection
             events={activeEvents}
