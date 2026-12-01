@@ -173,7 +173,9 @@ describe('Wrapped story', () => {
   });
 
   it('shares the last scene as a story-sized picture and closes with Done', async () => {
-    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+    const shareSpy = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     const user = userEvent.setup();
     await renderStory();
     await screen.findByRole('progressbar', { name: 'Wrapped progress' });
@@ -201,7 +203,9 @@ describe('Wrapped story', () => {
 
   it('falls back to sharing text when the picture cannot be made', async () => {
     jest.mocked(captureRef).mockRejectedValueOnce(new Error('no window'));
-    const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+    const shareSpy = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     const user = userEvent.setup();
     await renderStory();
     await screen.findByRole('progressbar', { name: 'Wrapped progress' });

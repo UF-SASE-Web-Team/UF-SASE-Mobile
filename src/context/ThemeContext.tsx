@@ -7,7 +7,13 @@ import React, {
   useCallback,
   ReactNode,
 } from 'react';
-import { useColorScheme, StyleSheet } from 'react-native';
+import {
+  useColorScheme,
+  StyleSheet,
+  type ImageStyle,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { darkColors, lightColors, type Colors } from '@/theme/colors';
 
@@ -123,11 +129,13 @@ export function useTheme(): ThemeContextType {
   return context ?? defaultThemeContext;
 }
 
+type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
+
 /**
  * Hook to create memoized StyleSheets using the current colors.
  * Define `stylesFn` returning the StyleSheet at module level so it stays referentially stable.
  */
-export function useThemedStyles<T extends StyleSheet.NamedStyles<T> | StyleSheet.NamedStyles<any>>(
+export function useThemedStyles<T extends NamedStyles<T> | NamedStyles<any>>(
   stylesFn: (colors: Colors) => T,
 ): T {
   const { colors } = useTheme();

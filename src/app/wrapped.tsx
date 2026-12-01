@@ -7,6 +7,7 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useRouter } from 'expo-router';
@@ -168,7 +169,7 @@ function WrappedStory({ summary, firstName, onClose }: WrappedStoryProps) {
   const [muted, setMuted] = useState(false);
   const [held, setHeld] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const shareCardRef = useRef<View>(null);
+  const shareCardRef = useRef<ViewInstance>(null);
   const { width } = useWindowDimensions();
   useWrappedMusic(muted);
   const progress = useSharedValue(0);

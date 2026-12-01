@@ -61,7 +61,6 @@
         "expo-build-properties",
         {
           "ios": {
-            "enableSceneSupport": true,
             "buildReactNativeFromSource": true
           }
         }
@@ -83,7 +82,8 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -74,7 +74,7 @@ export default function ResourcesPage() {
         ListEmptyComponent={
           sectionListData.length === 0 ? (
             <EmptyState icon="folder-open-outline" message="No resources yet. Check back soon!" />
-          ) : null
+          ) : undefined
         }
         renderSectionHeader={({ section }) => (
           <ResourceSectionHeader

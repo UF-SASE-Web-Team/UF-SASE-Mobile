@@ -8,6 +8,7 @@ import {
   TextStyle,
   View,
   ViewStyle,
+  type TextInputInstance,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/Text';
@@ -23,7 +24,7 @@ export interface InputProps extends RNTextInputProps {
   containerStyle?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
   error?: string | boolean;
-  ref?: React.Ref<RNTextInput>;
+  ref?: React.Ref<TextInputInstance>;
 }
 
 export function Input({
@@ -44,7 +45,7 @@ export function Input({
   textAlignVertical,
   ...props
 }: InputProps) {
-  const localInputRef = useRef<RNTextInput | null>(null);
+  const localInputRef = useRef<TextInputInstance | null>(null);
 
   const { keyboardAppearance: themeKeyboardAppearance, colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -55,14 +56,14 @@ export function Input({
 
   // Stable callback ref merging across renders
   const handleRef = useCallback(
-    (node: RNTextInput | null) => {
+    (node: TextInputInstance | null) => {
       localInputRef.current = node;
       if (!ref) return;
 
       if (typeof ref === 'function') {
         ref(node);
       } else if ('current' in ref) {
-        (ref as React.MutableRefObject<RNTextInput | null>).current = node;
+        (ref as React.MutableRefObject<TextInputInstance | null>).current = node;
       }
     },
     [ref],

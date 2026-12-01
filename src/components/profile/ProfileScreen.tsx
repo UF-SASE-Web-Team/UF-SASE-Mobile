@@ -18,6 +18,7 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -39,7 +40,7 @@ interface ProfileScreenProps {
   onBack?: () => void;
   backLabel?: string;
   footer?: ReactNode;
-  scrollViewRef?: React.RefObject<ScrollView | null>;
+  scrollViewRef?: React.RefObject<ScrollViewInstance | null>;
   keyboardDismissMode?: 'none' | 'on-drag' | 'interactive';
 }
 

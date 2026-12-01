@@ -230,6 +230,11 @@ jest.mock('expo-sharing', () => ({
 // Reanimated and its worklets runtime need native code; use their official mocks.
 // useReducedMotion is missing from the Reanimated mock, so it is added here.
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+// Reanimated 4.7's native initializer registers a CSS event handler that its JS
+// fallback (used under Jest) throws on, so load the web initializer instead.
+jest.mock('react-native-reanimated/src/initializers', () =>
+  jest.requireActual('react-native-reanimated/src/initializers.ts'),
+);
 jest.mock('react-native-reanimated', () => {
   const mock = require('react-native-reanimated/mock');
   return { ...mock, useReducedMotion: () => false };

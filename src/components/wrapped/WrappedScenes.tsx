@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -46,7 +46,7 @@ export interface WrappedSceneProps {
   ink: WrappedInk;
   reducedMotion: boolean;
   /** The summary's share card, captured when the member taps Share. */
-  shareCardRef?: React.Ref<View>;
+  shareCardRef?: React.Ref<ViewInstance>;
 }
 
 type SceneBodyProps = Omit<WrappedSceneProps, 'kind'>;

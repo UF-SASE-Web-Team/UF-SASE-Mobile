@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { Pressable, Text, TextInput } from 'react-native';
+import { Pressable, Text, type TextInputInstance } from 'react-native';
 import { Input } from '@/components/ui/Input';
 import { ThemeProvider } from '@/context/ThemeContext';
 
@@ -56,7 +56,7 @@ describe('Input', () => {
   });
 
   it('forwards ref correctly to the underlying TextInput', async () => {
-    const inputRef = React.createRef<TextInput>();
+    const inputRef = React.createRef<TextInputInstance>();
 
     await render(
       <ThemeProvider>

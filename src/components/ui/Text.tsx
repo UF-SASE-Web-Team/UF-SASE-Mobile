@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text as RNText, TextProps as RNTextProps } from 'react-native';
+import { Text as RNText, type TextInstance, TextProps as RNTextProps } from 'react-native';
 import { useTheme } from '@/context/ThemeContext';
 import { textStyles } from '@/theme/typography';
 
@@ -8,7 +8,7 @@ export type TextVariant = keyof typeof textStyles;
 export interface TextProps extends RNTextProps {
   variant?: TextVariant;
   color?: string;
-  ref?: React.Ref<RNText>;
+  ref?: React.Ref<TextInstance>;
 }
 
 export function Text({ variant, color, style, ref, ...props }: TextProps) {
