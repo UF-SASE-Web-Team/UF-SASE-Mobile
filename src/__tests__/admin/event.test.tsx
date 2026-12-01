@@ -125,6 +125,31 @@ describe('Officer event management', () => {
       (adminService.getEventAttendance as jest.Mock).mockResolvedValue(attendance);
     });
 
+    it('links an existing event to its photo folder', async () => {
+      (adminService.saveEvent as jest.Mock).mockResolvedValue('event-1');
+      (adminService.getEventPhotoFolder as jest.Mock).mockResolvedValue(null);
+      (adminService.setEventPhotoFolder as jest.Mock).mockResolvedValue({
+        id: 'src-1',
+        url: 'https://nas.example/s/abc',
+        status: 'pending',
+        last_result: null,
+        last_synced_at: null,
+      });
+      const user = userEvent.setup();
+      await renderPage();
+      await user.type(await screen.findByLabelText('Photo folder'), 'nas.example/s/abc');
+      await user.press(screen.getByRole('button', { name: 'Save event' }));
+
+      await waitFor(() =>
+        expect(adminService.setEventPhotoFolder).toHaveBeenCalledWith(
+          'event-1',
+          'nas.example/s/abc',
+          null,
+        ),
+      );
+      expect(await screen.findByText(/Waiting for the next import/)).toBeTruthy();
+    });
+
     it('saves edits to the same event', async () => {
       (adminService.saveEvent as jest.Mock).mockResolvedValue('event-1');
       const user = userEvent.setup();

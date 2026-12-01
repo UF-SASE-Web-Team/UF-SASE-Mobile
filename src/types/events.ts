@@ -3,6 +3,7 @@ import { Database } from '@/types/supabase';
 /** An event as members can read it: the check-in code stays in the database. */
 export type EventRow = Omit<Database['public']['Tables']['events']['Row'], 'checkin_code'>;
 export type EventType = Database['public']['Enums']['event_type'];
+export type EventPhotoRow = Database['public']['Tables']['event_photos']['Row'];
 export type EventRsvpRow = Database['public']['Tables']['event_rsvps']['Row'];
 
 export interface EventLink {
@@ -37,4 +38,13 @@ export interface EventWithDetails extends EventWithRsvp {
       } | null;
     }[];
   } | null;
+}
+
+/** A gallery photo, with its storage path resolved to a URL. */
+export interface EventPhoto {
+  id: string;
+  /** The full photo, for the viewer. */
+  url: string;
+  /** A small copy for the thumbnail row. */
+  thumbUrl: string;
 }

@@ -13,6 +13,7 @@ import { useOptionalEvents } from '@/context/EventsContext';
 import { getFriendlyErrorMessage } from '@/lib/errors';
 import { openExternalLink, openMapLocation } from '@/lib/links';
 import { getEvent, toggleEventRsvp } from '@/services/events';
+import { signupDeadline } from '@/lib/signupDeadline';
 import { radius } from '@/theme';
 import { EventWithDetails } from '@/types/events';
 
@@ -206,6 +207,9 @@ export function useEventDetail(id?: string) {
     now <= checkinClosesAt,
   );
 
+  // New RSVPs stop at the sign-up deadline; members who signed up can still cancel.
+  const deadline = signupDeadline(event?.signup_closes_at ?? null, now);
+
   // The bottom check-in button appears once check-in starts, until check-in closes or user has checked in
   const isBottomButtonVisible = isCheckinOpen && !hasCheckedIn;
 
@@ -263,6 +267,8 @@ export function useEventDetail(id?: string) {
     isRsvped,
     hasCheckedIn,
     isCheckinStarted,
+    signupLabel: deadline?.label ?? null,
+    isSignupClosed: deadline?.closed ?? false,
     isBottomButtonVisible,
     formattedDate,
     formattedTimeWithDoors,

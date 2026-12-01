@@ -594,10 +594,12 @@ function parseIcsDate(dateStr: string | undefined, defaultOffsetHours = 0): stri
   return null;
 }
 
-function extractLocationFromDescription(desc: string | null): string | null {
+export function extractLocationFromDescription(desc: string | null): string | null {
   if (!desc) return null;
-  // Clean HTML tags and decode entities first to prevent leftover tags
+  // Clean HTML tags and decode entities first to prevent leftover tags. Line
+  // breaks stay line breaks, so the location ends where its line does.
   const text = unescapeIcs(desc)
+    .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&');
@@ -879,6 +881,40 @@ function parseIcsContent(icsData: string): ParsedEvent[] {
   return parsedEvents;
 }
 
+/**
+ * Events SASE held that never made it onto the public calendar. Members checked
+ * in to them on the attendance form, so they need to exist in the app for those
+ * check-ins to count. Times come from when the check-ins were submitted.
+ */
+export const OFF_CALENDAR_EVENTS: ParsedEvent[] = [
+  {
+    id: generateEventId(
+      undefined,
+      'KUSA x JSA x SASE Volleyball Social',
+      '2026-11-06T19:30:00.000Z',
+    ),
+    title: 'KUSA x JSA x SASE Volleyball Social',
+    description: null,
+    starts_at: '2026-11-06T19:30:00.000Z',
+    ends_at: '2026-11-06T21:30:00.000Z',
+    location_name: 'TBD',
+    address: null,
+    lat: null,
+    lng: null,
+    type: 'sports',
+    points_value: 1,
+    links: [],
+  },
+];
+
+/** Adds the off-calendar events, skipping any the calendar now has, in date order. */
+export function withOffCalendarEvents(events: ParsedEvent[]): ParsedEvent[] {
+  const ids = new Set(events.map((event) => event.id));
+  return [...events, ...OFF_CALENDAR_EVENTS.filter((event) => !ids.has(event.id))].sort(
+    (a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
+  );
+}
+
 const DEFAULT_CALENDAR_URL =
   process.env.SASE_CALENDAR_URL ||
   'https://calendar.google.com/calendar/ical/e24a44ee200ef77976669ed34b153649852357066a2137c9a9fb6e0888fad00c%40group.calendar.google.com/public/basic.ics';
@@ -1072,7 +1108,7 @@ export async function main(overrideArgs?: string[]) {
   const { data: rawData, source } = await loadIcsContent(fileArg);
   console.log(`Loaded calendar data from: ${source}`);
 
-  const events = parseIcsContent(rawData);
+  const events = withOffCalendarEvents(parseIcsContent(rawData));
   console.log(`Parsed ${events.length} valid events from ICS (excluding application deadlines).`);
 
   const typeCounts = events.reduce(

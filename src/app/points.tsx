@@ -18,6 +18,7 @@ import { SemesterStandingCard } from '@/components/points/SemesterStandingCard';
 import { BackButton } from '@/components/ui/BackButton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { WrappedEntryCard } from '@/components/wrapped/WrappedEntryCard';
 import { Text } from '@/components/ui/Text';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { useLeaderboard } from '@/hooks/useLeaderboard';
@@ -54,6 +55,9 @@ export default function PointsLogPage() {
         error={tab === 'log' ? points.error : leaderboard.error}
         hasData={tab === 'log' ? points.entries.length > 0 : leaderboard.entries.length > 0}
       />
+      <View style={styles.wrappedEntry}>
+        <WrappedEntryCard termName={points.summary?.termName ?? null} />
+      </View>
       <SegmentedControl options={TABS} value={tab} onChange={setTab} testID="points-tabs" />
       {tab === 'leaderboard' && (
         <View style={styles.standing}>
@@ -211,6 +215,9 @@ const createStyles = (colors: Colors) =>
     },
     standing: {
       marginTop: space['400'],
+    },
+    wrappedEntry: {
+      marginBottom: space['400'],
     },
     listContent: {
       paddingHorizontal: space['400'],

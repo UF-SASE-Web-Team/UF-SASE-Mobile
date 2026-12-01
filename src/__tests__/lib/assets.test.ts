@@ -15,6 +15,19 @@ describe('resolveAssetUrl', () => {
     expect(resolveAssetUrl('/programs/interns.webp')).toBe(expected);
   });
 
+  it('resolves bucket paths to their UploadThing names when images are on UploadThing', () => {
+    const previous = process.env.EXPO_PUBLIC_IMAGES_URL;
+    process.env.EXPO_PUBLIC_IMAGES_URL = 'https://app123.ufs.sh/f/';
+    try {
+      expect(resolveAssetUrl('/event-photos/e/a.webp')).toBe(
+        'https://app123.ufs.sh/f/event-photos_e_a.webp',
+      );
+    } finally {
+      if (previous === undefined) delete process.env.EXPO_PUBLIC_IMAGES_URL;
+      else process.env.EXPO_PUBLIC_IMAGES_URL = previous;
+    }
+  });
+
   it('leaves absolute URLs untouched', () => {
     expect(resolveAssetUrl('https://example.com/a.png')).toBe('https://example.com/a.png');
   });

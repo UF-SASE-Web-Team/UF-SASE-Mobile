@@ -1,5 +1,6 @@
+import { resolveAssetUrl } from '@/lib/assets';
 import { supabase } from '@/lib/supabase';
-import { EventWithDetails, EventWithRsvp } from '@/types/events';
+import { EventPhoto, EventWithDetails, EventWithRsvp } from '@/types/events';
 
 /**
  * Every events column members may read. `checkin_code` is left out on purpose:
@@ -7,7 +8,7 @@ import { EventWithDetails, EventWithRsvp } from '@/types/events';
  * `getEventCheckinCode`.
  */
 const EVENT_COLUMNS =
-  'id, title, type, description, starts_at, ends_at, location_name, address, lat, lng, flyer_url, rsvp, program_id, points_value, checkin_opens_at, checkin_closes_at, created_at';
+  'id, title, type, description, starts_at, ends_at, location_name, address, lat, lng, flyer_url, rsvp, program_id, points_value, checkin_opens_at, checkin_closes_at, signup_closes_at, created_at';
 
 export async function getEvents(): Promise<EventWithRsvp[]> {
   const { data, error: fetchError } = await supabase
@@ -112,4 +113,20 @@ export async function toggleEventRsvp(eventId: string): Promise<boolean> {
 
   if (error) throw error;
   return Boolean(data);
+}
+
+/** An event's gallery, in display order. Empty when no photos have been imported. */
+export async function getEventPhotos(eventId: string): Promise<EventPhoto[]> {
+  const { data, error } = await supabase
+    .from('event_photos')
+    .select('id, storage_path, thumb_path')
+    .eq('event_id', eventId)
+    .order('display_order');
+
+  if (error) throw error;
+  return (data ?? []).flatMap((photo) => {
+    const url = resolveAssetUrl(photo.storage_path);
+    // Older photos without a thumbnail fall back to the full photo.
+    return url ? [{ id: photo.id, url, thumbUrl: resolveAssetUrl(photo.thumb_path) ?? url }] : [];
+  });
 }

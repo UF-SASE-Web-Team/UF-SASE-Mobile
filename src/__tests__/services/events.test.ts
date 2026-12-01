@@ -2,6 +2,7 @@ import {
   checkInToEvent,
   getEvent,
   getEventCheckinCode,
+  getEventPhotos,
   getEvents,
   toggleEventRsvp,
 } from '@/services/events';
@@ -10,6 +11,32 @@ import { supabase } from '@/lib/supabase';
 describe('events service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe('getEventPhotos', () => {
+    it('gives the row small thumbnails and falls back to the full photo without one', async () => {
+      const mockOrder = jest.fn().mockResolvedValue({
+        data: [
+          {
+            id: 'p1',
+            storage_path: 'event-photos/e/a.webp',
+            thumb_path: 'event-photos/e/a.thumb.webp',
+          },
+          { id: 'p2', storage_path: 'event-photos/e/b.webp', thumb_path: null },
+        ],
+        error: null,
+      });
+      const mockEq = jest.fn().mockReturnValue({ order: mockOrder });
+      (supabase.from as jest.Mock) = jest.fn().mockReturnValue({
+        select: jest.fn().mockReturnValue({ eq: mockEq }),
+      });
+
+      const [first, second] = await getEventPhotos('e');
+
+      expect(first.thumbUrl).toMatch(/a\.thumb\.webp$/);
+      expect(first.url).toMatch(/a\.webp$/);
+      expect(second.thumbUrl).toBe(second.url);
+    });
   });
 
   describe('getEvents', () => {
