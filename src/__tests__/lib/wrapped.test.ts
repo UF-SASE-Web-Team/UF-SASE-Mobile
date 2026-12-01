@@ -1,5 +1,7 @@
+import { profileAvatars } from '@/lib/profileAvatars';
 import {
   buildWrappedScenes,
+  PERSONAS,
   seasonWord,
   topPercent,
   wrappedShareMessage,
@@ -31,7 +33,7 @@ describe('Wrapped scenes', () => {
       'topType',
       'programs',
       'firstEvent',
-      'points',
+      'attendance',
       'persona',
       'summary',
     ]);
@@ -40,7 +42,12 @@ describe('Wrapped scenes', () => {
   it('leaves out scenes with nothing to say', () => {
     expect(
       buildWrappedScenes({ ...summary, programs: [], firstEventTitle: null, firstEventAt: null }),
-    ).toEqual(['intro', 'events', 'topType', 'points', 'persona', 'summary']);
+    ).toEqual(['intro', 'events', 'topType', 'attendance', 'persona', 'summary']);
+  });
+
+  it('shows attendance, never points, and skips it without a rank', () => {
+    expect(buildWrappedScenes(summary)).not.toContain('points');
+    expect(buildWrappedScenes({ ...summary, attendanceRank: null })).not.toContain('attendance');
   });
 
   it('gives a member without check-ins a short story', () => {
@@ -71,5 +78,12 @@ describe('Wrapped scenes', () => {
     expect(message).toContain('12 events');
     expect(message).toContain('Interns');
     expect(message).not.toContain('points');
+  });
+
+  it('gives every persona one of the profile picture characters', () => {
+    const ids = profileAvatars.map((avatar) => avatar.id as string);
+    for (const persona of Object.values(PERSONAS)) {
+      expect(ids).toContain(persona.avatar);
+    }
   });
 });

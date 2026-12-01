@@ -1,14 +1,6 @@
 import React from 'react';
 import { Share } from 'react-native';
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  userEvent,
-  waitFor,
-} from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 import { useRouter } from 'expo-router';
@@ -149,20 +141,35 @@ describe('Wrapped story', () => {
     expect(sceneNumber()).toBe(2);
   });
 
-  it('plays a sound on each scene change, and none once muted', async () => {
-    const user = userEvent.setup();
+  it('plays only the music, with no sound effects on scene changes', async () => {
     await renderStory();
     await screen.findByRole('progressbar', { name: 'Wrapped progress' });
 
     const before = plays();
     await tapAt(RIGHT);
-    await waitFor(() => expect(plays()).toBeGreaterThan(before));
+    await tapAt(RIGHT);
+    expect(audio.__players).toHaveLength(1);
+    expect(plays()).toBe(before);
+  });
+
+  it('plays looping music while open, and pauses it on mute', async () => {
+    const user = userEvent.setup();
+    await renderStory();
+    await screen.findByRole('progressbar', { name: 'Wrapped progress' });
+
+    const music = audio.__players.find(
+      (player) => (player as unknown as { loop?: boolean }).loop === true,
+    ) as unknown as { play: jest.Mock; pause: jest.Mock; volume: number };
+    expect(music).toBeDefined();
+    expect(music.play).toHaveBeenCalled();
+    expect(music.volume).toBeLessThan(1);
 
     await user.press(screen.getByRole('button', { name: 'Turn sound off' }));
-    expect(screen.getByRole('button', { name: 'Turn sound on' })).toBeTruthy();
-    const muted = plays();
-    await tapAt(RIGHT);
-    expect(plays()).toBe(muted);
+    expect(music.pause).toHaveBeenCalled();
+
+    const playsBefore = music.play.mock.calls.length;
+    await user.press(screen.getByRole('button', { name: 'Turn sound on' }));
+    expect(music.play.mock.calls.length).toBeGreaterThan(playsBefore);
   });
 
   it('shares the last scene as a story-sized picture and closes with Done', async () => {

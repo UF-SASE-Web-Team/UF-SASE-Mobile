@@ -138,7 +138,7 @@ export const SCENE_LOOKS: Record<WrappedSceneKind, SceneLook> = {
       flask: pose(1.2, 0.8, 0.3, 0, 'navy', 0),
     },
   },
-  points: {
+  attendance: {
     background: 'yellow',
     ink: 'navy',
     shapes: {
@@ -158,7 +158,8 @@ export const SCENE_LOOKS: Record<WrappedSceneKind, SceneLook> = {
       orb: pose(0.5, 0.25, 0.52, 0, 'navy'),
       pill: pose(0.62, 1.0, 0.9, -14, 'pink'),
       ring: pose(-0.3, 0.7, 0.6, 0, 'yellow', 0),
-      star: pose(0.5, 0.25, 0.3, 0, 'yellow'),
+      // The persona's character sits on the orb instead (see PersonaScene).
+      star: pose(0.86, 0.36, 0.12, 15, 'yellow'),
       sparkles: pose(0.14, 0.36, 0.16, 0, 'navy'),
       bubbles: pose(0.9, 0.6, 0.46, 0, 'white', 0.8),
       flask: pose(1.2, 0.5, 0.3, 0, 'navy', 0),

@@ -1,3 +1,4 @@
+import type { ProfileAvatarId } from '@/lib/profileAvatars';
 import type { EventType } from '@/types/events';
 import type { WrappedSummary } from '@/types/wrapped';
 
@@ -8,7 +9,7 @@ export type WrappedSceneKind =
   | 'topType'
   | 'programs'
   | 'firstEvent'
-  | 'points'
+  | 'attendance'
   | 'persona'
   | 'summary'
   | 'empty';
@@ -25,7 +26,8 @@ export function buildWrappedScenes(summary: WrappedSummary): WrappedSceneKind[] 
   if (summary.topType) scenes.push('topType');
   if (summary.programs.length > 0) scenes.push('programs');
   if (summary.firstEventTitle && summary.firstEventAt) scenes.push('firstEvent');
-  scenes.push('points');
+  // How they compare with everyone else; points stay out of Wrapped for now.
+  if (summary.attendanceRank && summary.attendees > 0) scenes.push('attendance');
   if (summary.topType) scenes.push('persona');
   scenes.push('summary');
   return scenes;
@@ -62,37 +64,46 @@ export const TYPE_LABELS: Record<EventType, string> = {
 export interface WrappedPersona {
   name: string;
   blurb: string;
+  /** The profile picture character that stands for this persona. */
+  avatar: ProfileAvatarId;
 }
 
 export const PERSONAS: Record<EventType, WrappedPersona> = {
   social: {
     name: 'The Social Butterfly',
     blurb: 'You never met a potluck you didn’t like. Most of your check-ins were socials.',
+    avatar: 'sase-cat',
   },
   gbm: {
     name: 'The Regular',
     blurb: 'Front row at the GBMs. If SASE had a usual seat, it would be yours.',
+    avatar: 'sase-gator',
   },
   career: {
     // Non-breaking hyphen, so the name never splits across lines.
     name: 'The Go‑Getter',
     blurb: 'Workshops, info sessions, career fairs. Your resume felt this semester.',
+    avatar: 'sase-sweeter',
   },
   service: {
     name: 'The Helping Hand',
     blurb: 'You showed up for the community, again and again.',
+    avatar: 'sase-mantis',
   },
   sports: {
     name: 'The Competitor',
     blurb: 'Pickleball, volleyball, the SASEian Games. You came to play.',
+    avatar: 'sase-shark',
   },
   team: {
     name: 'The Builder',
     blurb: 'Meetings, prototypes and late nights. You made things happen.',
+    avatar: 'saseski',
   },
   other: {
     name: 'The Explorer',
     blurb: 'You tried a bit of everything SASE had to offer.',
+    avatar: 'sase-mantis',
   },
 };
 

@@ -13,7 +13,8 @@ import {
 } from '@/components/wrapped/wrappedLayout';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { GRAPHICS } from '@/lib/assets';
-import { PERSONAS, wrappedShareTitle } from '@/lib/wrapped';
+import { profileAvatars } from '@/lib/profileAvatars';
+import { PERSONAS, topPercent, wrappedShareTitle } from '@/lib/wrapped';
 import { borderWidth, type Colors, radius, space } from '@/theme';
 import { fonts } from '@/theme/typography';
 import type { WrappedSummary } from '@/types/wrapped';
@@ -67,7 +68,7 @@ function ProgramSticker({ name, index, unit }: { name: string; index: number; un
 
 /**
  * The last scene: a story-shaped card a member can save or post. It shows
- * events, programs and rank (points stay off it for now), the member's programs
+ * events, programs and rank, the member's programs
  * as stickers, and their persona.
  */
 export function WrappedShareCard({ summary, width, captureRef }: WrappedShareCardProps) {
@@ -78,6 +79,9 @@ export function WrappedShareCard({ summary, width, captureRef }: WrappedShareCar
   const navy = inkColor(colors, 'navy');
   const programs = summary.programs.slice(0, 4);
   const persona = summary.topType ? PERSONAS[summary.topType] : null;
+  const personaAvatar = persona
+    ? profileAvatars.find((option) => option.id === persona.avatar)
+    : undefined;
 
   const tiles: [string, string][] = [
     [String(summary.eventsAttended), summary.eventsAttended === 1 ? 'Event' : 'Events'],
@@ -88,7 +92,8 @@ export function WrappedShareCard({ summary, width, captureRef }: WrappedShareCar
       summary.programs.length === 1 ? 'Program' : 'Programs',
     ]);
   }
-  if (summary.attendanceRank) tiles.push([`#${summary.attendanceRank}`, 'Rank']);
+  const percent = topPercent(summary.attendanceRank, summary.attendees);
+  if (percent !== null) tiles.push([`Top ${percent}%`, 'Event attendance']);
 
   return (
     <Animated.View
@@ -199,18 +204,31 @@ export function WrappedShareCard({ summary, width, captureRef }: WrappedShareCar
         )}
 
         {persona && (
-          <View style={styles.personaTilt}>
-            <View
-              style={[styles.persona, { paddingHorizontal: unit * 5, paddingVertical: unit * 2.5 }]}
-            >
-              <Text
-                style={[styles.tileNumber, { fontSize: unit * 7, lineHeight: unit * 8.5 }]}
-                color={inkColor(colors, 'white')}
-                numberOfLines={1}
-                adjustsFontSizeToFit
+          <View style={[styles.personaRow, { gap: unit * 2 }]}>
+            {personaAvatar ? (
+              <Image
+                source={personaAvatar.source}
+                style={[styles.personaAvatar, { width: unit * 18, height: unit * 18 }]}
+                contentFit="contain"
+                accessibilityLabel={personaAvatar.label}
+              />
+            ) : null}
+            <View style={styles.personaTilt}>
+              <View
+                style={[
+                  styles.persona,
+                  { paddingHorizontal: unit * 5, paddingVertical: unit * 2.5 },
+                ]}
               >
-                {persona.name}
-              </Text>
+                <Text
+                  style={[styles.tileNumber, { fontSize: unit * 7, lineHeight: unit * 8.5 }]}
+                  color={inkColor(colors, 'white')}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {persona.name}
+                </Text>
+              </View>
             </View>
           </View>
         )}
@@ -290,6 +308,13 @@ const createStyles = (colors: Colors) =>
     labelText: {
       fontFamily: fonts.display.bold,
       textTransform: 'uppercase',
+    },
+    personaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    personaAvatar: {
+      transform: [{ rotate: '8deg' }],
     },
     personaTilt: {
       alignSelf: 'flex-start',

@@ -39,7 +39,7 @@ import {
 import { useProfile } from '@/context/ProfileContext';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { useWrapped } from '@/hooks/useWrapped';
-import { useWrappedSounds } from '@/hooks/useWrappedSounds';
+import { useWrappedMusic } from '@/hooks/useWrappedMusic';
 import { buildWrappedScenes, wrappedShareMessage, wrappedShareTitle } from '@/lib/wrapped';
 import { type Colors, iconSize, radius, space } from '@/theme';
 import type { WrappedSummary } from '@/types/wrapped';
@@ -131,7 +131,7 @@ function WrappedStory({ summary, firstName, onClose }: WrappedStoryProps) {
   const [sharing, setSharing] = useState(false);
   const shareCardRef = useRef<View>(null);
   const { width } = useWindowDimensions();
-  const play = useWrappedSounds(muted);
+  useWrappedMusic(muted);
   const progress = useSharedValue(0);
 
   const kind = scenes[index];
@@ -148,11 +148,6 @@ function WrappedStory({ summary, firstName, onClose }: WrappedStoryProps) {
     },
     [progress, scenes.length],
   );
-
-  // Every scene change swooshes the shapes into their new places.
-  useEffect(() => {
-    play('whoosh');
-  }, [index, play]);
 
   // Auto-advance, unless the member is holding the screen, on the last scene,
   // or using a screen reader (they move at their own pace).
@@ -251,7 +246,6 @@ function WrappedStory({ summary, firstName, onClose }: WrappedStoryProps) {
             firstName={firstName}
             ink={look.ink}
             reducedMotion={reducedMotion}
-            play={play}
             shareCardRef={shareCardRef}
           />
         </Animated.View>

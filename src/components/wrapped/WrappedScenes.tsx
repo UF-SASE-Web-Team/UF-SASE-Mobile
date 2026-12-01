@@ -12,6 +12,7 @@ import Animated, {
   ZoomIn,
 } from 'react-native-reanimated';
 import { SaseFlask } from '@/components/ui/SaseFlask';
+import { profileAvatars } from '@/lib/profileAvatars';
 import { Text } from '@/components/ui/Text';
 import { CountUp } from '@/components/wrapped/CountUp';
 import {
@@ -25,7 +26,6 @@ import {
 } from '@/components/wrapped/wrappedLayout';
 import { SHARE_CARD_ASPECT, WrappedShareCard } from '@/components/wrapped/WrappedShareCard';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
-import type { PlaySound, WrappedSound } from '@/hooks/useWrappedSounds';
 import {
   formatWrappedDate,
   PERSONAS,
@@ -45,7 +45,6 @@ export interface WrappedSceneProps {
   firstName: string;
   ink: WrappedInk;
   reducedMotion: boolean;
-  play: PlaySound;
   /** The summary's share card, captured when the member taps Share. */
   shareCardRef?: React.Ref<View>;
 }
@@ -63,15 +62,6 @@ function pop(delay: number, reducedMotion: boolean) {
   return reducedMotion
     ? FadeIn.delay(delay / 2).duration(200)
     : ZoomIn.delay(delay).springify().damping(12).stiffness(170);
-}
-
-/** Plays a sound once, timed to land with an element's entrance. */
-function useSoundAt(play: PlaySound, sound: WrappedSound, delayMs: number, enabled = true) {
-  useEffect(() => {
-    if (!enabled) return;
-    const timer = setTimeout(() => play(sound), delayMs);
-    return () => clearTimeout(timer);
-  }, [play, sound, delayMs, enabled]);
 }
 
 /** Type sizes scale with the screen so the big moments stay big on every phone. */
@@ -140,8 +130,8 @@ export function WrappedScene({ kind, ...props }: WrappedSceneProps) {
       return <ProgramsScene {...props} />;
     case 'firstEvent':
       return <FirstEventScene {...props} />;
-    case 'points':
-      return <PointsScene {...props} />;
+    case 'attendance':
+      return <AttendanceScene {...props} />;
     case 'persona':
       return <PersonaScene {...props} />;
     case 'summary':
@@ -149,12 +139,11 @@ export function WrappedScene({ kind, ...props }: WrappedSceneProps) {
   }
 }
 
-function IntroScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
+function IntroScene({ summary, ink, reducedMotion }: SceneBodyProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const sizes = useSizes();
   const color = inkColor(colors, ink);
-  useSoundAt(play, 'sparkle', 450);
 
   return (
     <View style={[styles.scene, styles.middle]}>
@@ -199,7 +188,7 @@ function EmptyScene({ summary, ink, reducedMotion }: SceneBodyProps) {
   );
 }
 
-function EventsScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
+function EventsScene({ summary, ink, reducedMotion }: SceneBodyProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const sizes = useSizes();
@@ -214,8 +203,6 @@ function EventsScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
           value={n}
           delayMs={350}
           instant={reducedMotion}
-          onTick={() => play('tick')}
-          onDone={() => play('pop')}
           style={sizes.hero}
           color={inkColor(colors, 'navy')}
           testID="wrapped-events-count"
@@ -279,14 +266,13 @@ function GrowBar({
   );
 }
 
-function TopTypeScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
+function TopTypeScene({ summary, ink, reducedMotion }: SceneBodyProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const sizes = useSizes();
   const color = inkColor(colors, ink);
   const rows = summary.typeCounts.slice(0, 4);
   const max = Math.max(1, ...rows.map((row) => row.count));
-  useSoundAt(play, 'pop', 900);
 
   if (!summary.topType) return null;
 
@@ -367,21 +353,13 @@ function Sticker({
   );
 }
 
-function ProgramsScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
+function ProgramsScene({ summary, ink, reducedMotion }: SceneBodyProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const sizes = useSizes();
   const color = inkColor(colors, ink);
   const programs = summary.programs.slice(0, 4);
   const n = summary.programs.length;
-
-  const stickerCount = programs.length;
-  useEffect(() => {
-    const timers = Array.from({ length: stickerCount }, (_, i) =>
-      setTimeout(() => play('pop'), 560 + i * 240),
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [stickerCount, play]);
 
   return (
     <View style={styles.scene}>
@@ -405,13 +383,12 @@ function ProgramsScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
   );
 }
 
-function FirstEventScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
+function FirstEventScene({ summary, ink, reducedMotion }: SceneBodyProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const sizes = useSizes();
   const color = inkColor(colors, ink);
   const more = summary.eventsAttended - 1;
-  useSoundAt(play, 'pop', 620);
 
   if (!summary.firstEventAt || !summary.firstEventTitle) return null;
 
@@ -503,80 +480,96 @@ function StatSticker({
   );
 }
 
-function PointsScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
+function AttendanceScene({ summary, ink, reducedMotion }: SceneBodyProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const sizes = useSizes();
   const color = inkColor(colors, ink);
   const percent = topPercent(summary.attendanceRank, summary.attendees);
+  const n = summary.eventsAttended;
 
-  const stickers: [string, string][] = [];
-  if (summary.attendanceRank !== null) {
-    stickers.push([`#${summary.attendanceRank}`, `of ${summary.attendees} members`]);
-  }
-  if (percent !== null) stickers.push([`Top ${percent}%`, 'of everyone who checked in']);
+  const stickers: [string, string][] = [
+    [String(summary.attendees), 'members checked in'],
+    [String(n), `${n === 1 ? 'event' : 'events'} this ${seasonWord(summary.termName)}`],
+  ];
 
-  const stickerCount = stickers.length;
-  useEffect(() => {
-    const timers = Array.from({ length: stickerCount }, (_, i) =>
-      setTimeout(() => play('pop'), 1760 + i * 220),
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [stickerCount, play]);
+  if (percent === null) return null;
 
   return (
     <View style={styles.scene}>
       <Animated.View entering={enter(100, reducedMotion)}>
         <Text style={sizes.headline} color={color} accessibilityRole="header">
-          You attended
+          You were in the top
         </Text>
       </Animated.View>
-      <Animated.View entering={enter(240, reducedMotion)}>
+      <Animated.View entering={enter(240, reducedMotion)} style={styles.percentRow}>
         <CountUp
-          value={summary.points}
+          value={percent}
           delayMs={450}
           instant={reducedMotion}
-          onTick={() => play('tick')}
-          onDone={() => play('pop')}
           style={sizes.heroSm}
           color={color}
-          testID="wrapped-points-count"
+          testID="wrapped-attendance-percent"
         />
+        <Text style={sizes.heroSm} color={color}>
+          %
+        </Text>
       </Animated.View>
       <Animated.View entering={enter(380, reducedMotion)}>
         <Text style={sizes.headlineSm} color={color}>
-          points worth of events
+          of members at SASE events
         </Text>
       </Animated.View>
-      {stickerCount > 0 && (
-        <View style={styles.statStickers}>
-          {stickers.map(([value, caption], i) => (
-            <StatSticker
-              key={value}
-              value={value}
-              caption={caption}
-              index={i}
-              reducedMotion={reducedMotion}
-            />
-          ))}
-        </View>
-      )}
+      <View style={styles.statStickers}>
+        {stickers.map(([value, caption], i) => (
+          <StatSticker
+            key={caption}
+            value={value}
+            caption={caption}
+            index={i}
+            reducedMotion={reducedMotion}
+          />
+        ))}
+      </View>
     </View>
   );
 }
 
-function PersonaScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
+function PersonaScene({ summary, ink, reducedMotion }: SceneBodyProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const sizes = useSizes();
-  useSoundAt(play, 'sparkle', 500);
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   if (!summary.topType) return null;
   const persona = PERSONAS[summary.topType];
+  const avatar = profileAvatars.find((option) => option.id === persona.avatar);
 
-  // The badge is the backdrop's orb and star, which settle at the top of this scene.
+  // The badge is the backdrop's orb (top of the screen); the persona's
+  // character pops onto it like a sticker.
+  const size = width * 0.4;
+  const top = height * 0.25 - (insets.top + STORY_TOP_SPACE) - size / 2;
+
   return (
     <View style={[styles.scene, styles.lower]}>
+      {avatar ? (
+        <View
+          style={[
+            styles.personaSticker,
+            { top, left: (width - size) / 2, width: size, height: size },
+          ]}
+        >
+          <Animated.View entering={pop(250, reducedMotion)} style={StyleSheet.absoluteFill}>
+            <Image
+              source={avatar.source}
+              style={StyleSheet.absoluteFill}
+              contentFit="contain"
+              accessibilityLabel={avatar.label}
+            />
+          </Animated.View>
+        </View>
+      ) : null}
       <Animated.View entering={enter(500, reducedMotion)}>
         <Text style={sizes.headline} color={inkColor(colors, 'white')} accessibilityRole="header">
           {persona.name}
@@ -591,11 +584,10 @@ function PersonaScene({ summary, ink, reducedMotion, play }: SceneBodyProps) {
   );
 }
 
-function SummaryScene({ summary, play, shareCardRef }: SceneBodyProps) {
+function SummaryScene({ summary, shareCardRef }: SceneBodyProps) {
   const styles = useThemedStyles(createStyles);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  useSoundAt(play, 'chime', 350);
 
   // As big as fits between the story header and the Share / Done buttons.
   const room = height - insets.top - STORY_TOP_SPACE - insets.bottom - STORY_ACTIONS_SPACE;
@@ -672,6 +664,15 @@ const createStyles = (colors: Colors) =>
       flex: 1,
       borderRadius: radius.full,
       transformOrigin: 'left center',
+    },
+    personaSticker: {
+      position: 'absolute',
+      // A slight tilt, like a sticker slapped on. The entrance owns the inner transform.
+      transform: [{ rotate: '-6deg' }],
+    },
+    percentRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
     },
     statStickers: {
       marginTop: space['400'],

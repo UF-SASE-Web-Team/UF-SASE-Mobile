@@ -12,7 +12,7 @@ jest.mock(
 // Lists load when the screen is focused; in tests it is always focused.
 jest.mock('expo-router', () => {
   const actual = jest.requireActual('expo-router');
-  const React = require('react');
+  const React = jest.requireActual('react');
   return {
     ...actual,
     useRouter: jest.fn(),

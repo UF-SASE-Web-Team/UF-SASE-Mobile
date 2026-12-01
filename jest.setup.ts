@@ -179,8 +179,8 @@ jest.mock('@react-native-masked-view/masked-view', () => {
   );
 });
 
-// Mock expo-audio. Each hook call keeps one stable player (like the real hook);
-// every player is listed on `__players` so tests can check what was played.
+// Mock expo-audio. Every player is listed on `__players` so tests can check
+// what was played.
 jest.mock('expo-audio', () => {
   const React = require('react');
   const players: { source: unknown; play: jest.Mock; seekTo: jest.Mock; pause: jest.Mock }[] = [];
@@ -198,6 +198,17 @@ jest.mock('expo-audio', () => {
         return player;
       }, [source]),
     ),
+    createAudioPlayer: jest.fn((source: unknown) => {
+      const player = {
+        source,
+        play: jest.fn(),
+        pause: jest.fn(),
+        remove: jest.fn(),
+        seekTo: jest.fn().mockResolvedValue(undefined),
+      };
+      players.push(player);
+      return player;
+    }),
     setAudioModeAsync: jest.fn().mockResolvedValue(undefined),
   };
 });

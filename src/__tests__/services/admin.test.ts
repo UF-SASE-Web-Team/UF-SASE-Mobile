@@ -7,11 +7,11 @@ import {
   setProgramApplication,
   uploadEventFlyer,
 } from '@/services/admin';
+import type { EventDraft } from '@/types/admin';
 
 jest.mock('@/lib/flyerImage', () => ({
   prepareFlyer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
 }));
-import type { EventDraft } from '@/types/admin';
 
 type Call = { table: string; method: string; args: unknown[] };
 
