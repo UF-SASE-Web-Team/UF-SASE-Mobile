@@ -25,7 +25,8 @@ jobs:
   sync:
     name: Import new photos
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The first import of a semester (20+ folders over the NAS link) takes about an hour.
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
