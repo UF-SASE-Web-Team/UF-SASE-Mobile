@@ -14,7 +14,15 @@ export interface WrappedHighlight {
   startsAt: string;
 }
 
-/** The signed-in member's recap for the current term. */
+/** The term whose Wrapped is open, from its last weeks until a few weeks into the next term. */
+export interface WrappedSeason {
+  /** e.g. "Fall 2026". */
+  termName: string;
+  /** When the Wrapped card goes away (ISO timestamp). */
+  closesAt: string;
+}
+
+/** The signed-in member's recap for the term in season. */
 export interface WrappedSummary {
   /** e.g. "Fall 2026". Null when no term is current. */
   termName: string | null;

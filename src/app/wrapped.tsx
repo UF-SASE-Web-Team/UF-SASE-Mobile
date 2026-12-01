@@ -22,7 +22,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { ErrorState } from '@/components/ui/ErrorState';
+import { AccentIcon } from '@/components/ui/AccentIcon';
+import { Button } from '@/components/ui/Button';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { SaseFlask } from '@/components/ui/SaseFlask';
 import { SaseLogo } from '@/components/ui/SaseLogo';
@@ -72,7 +73,7 @@ export default function WrappedScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { profile } = useProfile();
-  const { summary, loading, error, reload } = useWrapped();
+  const { summary, closed, loading, error, reload } = useWrapped();
 
   const close = useCallback(() => {
     if (router.canGoBack()) router.back();
@@ -88,14 +89,21 @@ export default function WrappedScreen() {
     <View style={[styles.fallback, { backgroundColor: surfaceColor(colors, 'navy') }]}>
       {loading ? (
         <LoadingState />
+      ) : closed ? (
+        <WrappedNotice
+          icon="calendar-outline"
+          title="Wrapped isn’t open right now"
+          message="Your recap comes out near the end of each semester. See you then!"
+          actionLabel="Close"
+          onAction={close}
+        />
       ) : (
-        <ErrorState
-          error={error}
+        <WrappedNotice
+          icon="cloud-offline-outline"
           title="Couldn’t load your Wrapped"
-          message={error ?? undefined}
-          onRetry={reload}
+          message={error ?? 'Please try again.'}
           actionLabel="Try again"
-          scrollable={false}
+          onAction={reload}
         />
       )}
       <Pressable
@@ -107,6 +115,37 @@ export default function WrappedScreen() {
       >
         <Ionicons name="close" size={iconSize.md} color={inkColor(colors, 'white')} />
       </Pressable>
+    </View>
+  );
+}
+
+interface WrappedNoticeProps {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  title: string;
+  message: string;
+  actionLabel: string;
+  onAction: () => void;
+}
+
+/** A message on the story's navy, for when there is no story to show. */
+function WrappedNotice({ icon, title, message, actionLabel, onAction }: WrappedNoticeProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const white = inkColor(colors, 'white');
+  return (
+    <View style={styles.notice}>
+      <AccentIcon icon={icon} tone="blue" size="lg" />
+      <View style={styles.noticeCopy}>
+        <Text variant="title" color={white} style={styles.centered} accessibilityRole="header">
+          {title}
+        </Text>
+        <Text variant="body" color={white} style={styles.centered} accessibilityRole="alert">
+          {message}
+        </Text>
+      </View>
+      <Button size="md" onPress={onAction}>
+        {actionLabel}
+      </Button>
     </View>
   );
 }
@@ -401,6 +440,18 @@ const createStyles = (colors: Colors) =>
     fallback: {
       flex: 1,
       justifyContent: 'center',
+    },
+    notice: {
+      alignItems: 'center',
+      gap: space['400'],
+      paddingHorizontal: space['600'],
+    },
+    noticeCopy: {
+      alignItems: 'center',
+      gap: space['200'],
+    },
+    centered: {
+      textAlign: 'center',
     },
     fallbackClose: {
       position: 'absolute',

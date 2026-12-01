@@ -71,7 +71,6 @@ export function useHomeFeed() {
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [selectedCheckInEvent, setSelectedCheckInEvent] = useState<EventRow | null>(null);
   const [totalPoints, setTotalPoints] = useState<number | null>(null);
-  const [termName, setTermName] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -81,7 +80,6 @@ export function useHomeFeed() {
       .then((summary) => {
         if (!isMounted) return;
         setTotalPoints(summary.totalPoints);
-        setTermName(summary.termName);
       })
       .catch(() => {
         if (!isMounted) return;
@@ -183,7 +181,6 @@ export function useHomeFeed() {
     error,
     refreshing,
     totalPoints,
-    termName,
     avatarSource,
     setFailedAvatarUrl,
     selectedCheckInEvent,

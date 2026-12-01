@@ -6,6 +6,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { inkColor } from '@/components/wrapped/wrappedLayout';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
+import { useWrappedSeason } from '@/hooks/useWrappedSeason';
 import { fonts } from '@/theme/typography';
 import { type Colors, iconSize, radius, space } from '@/theme';
 
@@ -13,17 +14,24 @@ const STAR = 'M50 0 C54 34 66 46 100 50 C66 54 54 66 50 100 C46 66 34 54 0 50 C3
 const ART = space['1200'] + space['400'];
 
 interface WrappedEntryCardProps {
-  termName: string | null;
   testID?: string;
 }
 
-/** The way into SASE Wrapped: a small, loud card in the story's own colors. */
-export function WrappedEntryCard({ termName, testID = 'wrapped-entry' }: WrappedEntryCardProps) {
+/**
+ * The way into SASE Wrapped: a small, loud card in the story's own colors.
+ * Shown only during the Wrapped season.
+ */
+export function WrappedEntryCard({ testID = 'wrapped-entry' }: WrappedEntryCardProps) {
+  const season = useWrappedSeason();
+  if (!season) return null;
+  return <EntryCard term={season.termName} testID={testID} />;
+}
+
+function EntryCard({ term, testID }: { term: string; testID: string }) {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const white = inkColor(colors, 'white');
-  const term = termName ?? 'Your semester';
 
   return (
     <Pressable

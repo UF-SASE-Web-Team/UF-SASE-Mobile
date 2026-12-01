@@ -231,6 +231,18 @@ describe('Wrapped story', () => {
     expect(await screen.findByRole('progressbar', { name: 'Wrapped progress' })).toBeTruthy();
   });
 
+  it('says when Wrapped is out of season, and closes', async () => {
+    (getWrapped as jest.Mock).mockResolvedValue(null);
+    const back = jest.fn();
+    (useRouter as jest.Mock).mockReturnValue({ back, canGoBack: () => true, replace: jest.fn() });
+    const user = userEvent.setup();
+    await renderStory();
+
+    await user.press(await screen.findByRole('button', { name: 'Close' }));
+    expect(back).toHaveBeenCalled();
+    expect(screen.queryByRole('progressbar', { name: 'Wrapped progress' })).toBeNull();
+  });
+
   it('keeps a member without check-ins to a short story', async () => {
     (getWrapped as jest.Mock).mockResolvedValue({ ...summary, eventsAttended: 0, topType: null });
     await renderStory();

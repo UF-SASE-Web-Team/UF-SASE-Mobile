@@ -56,7 +56,7 @@ export default function PointsLogPage() {
         hasData={tab === 'log' ? points.entries.length > 0 : leaderboard.entries.length > 0}
       />
       <View style={styles.wrappedEntry}>
-        <WrappedEntryCard termName={points.summary?.termName ?? null} />
+        <WrappedEntryCard />
       </View>
       <SegmentedControl options={TABS} value={tab} onChange={setTab} testID="points-tabs" />
       {tab === 'leaderboard' && (
