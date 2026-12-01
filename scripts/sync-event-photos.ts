@@ -177,7 +177,8 @@ export function parseCliArgs(argv: string[]): SyncOptions {
     argv.find((arg) => arg.startsWith(`${flag}=`))?.slice(flag.length + 1);
   const limit = Number(value('--limit') ?? DEFAULT_PHOTO_LIMIT);
   if (!Number.isInteger(limit) || limit <= 0) throw new Error('--limit must be a positive number.');
-  const hosts = (value('--hosts') ?? process.env.PHOTO_SHARE_HOSTS ?? '')
+  const hostList: string = value('--hosts') ?? process.env.PHOTO_SHARE_HOSTS ?? '';
+  const hosts = hostList
     .split(',')
     .map((host) => host.trim())
     .filter(Boolean);
