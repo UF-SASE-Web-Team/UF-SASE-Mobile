@@ -2,6 +2,21 @@ import '@testing-library/react-native';
 import 'react-native-gesture-handler/jestSetup';
 import React from 'react';
 
+// Testing Library's waitFor/findBy turn React's act environment off while they poll,
+// sometimes before the act() scope opened by render() has finished draining. React
+// then logs this for each state update in that gap. It's harmless and drowns out real
+// errors, so it's the one message filtered here; everything else still prints.
+const consoleError = console.error;
+console.error = (...args: unknown[]) => {
+  if (
+    typeof args[0] === 'string' &&
+    args[0].includes('The current testing environment is not configured to support act(')
+  ) {
+    return;
+  }
+  consoleError(...args);
+};
+
 process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://mock.supabase.co';
 process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'mock-anon-key';
 
