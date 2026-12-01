@@ -84,7 +84,7 @@ export function Pill({
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
 
-  let containerStyle: StyleProp<ViewStyle> = [styles.base];
+  const containerStyle: StyleProp<ViewStyle>[] = [styles.base];
   let textColor: string;
   let iconColor: string;
 

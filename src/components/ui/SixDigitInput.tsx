@@ -1,9 +1,9 @@
 import {
-  NativeSyntheticEvent,
   Pressable,
   StyleSheet,
   TextInput,
-  TextInputKeyPressEventData,
+  type TextInputInstance,
+  type TextInputKeyPressEvent,
   View,
 } from 'react-native';
 import { useState, useRef } from 'react';
@@ -26,7 +26,7 @@ export function SixDigitInput({ value, onChangeText, onComplete, disabled }: Six
   const { keyboardAppearance, colors } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const digits = Array.from({ length: CODE_LENGTH }, (_, i) => value[i] || '');
 
@@ -44,7 +44,7 @@ export function SixDigitInput({ value, onChangeText, onComplete, disabled }: Six
     else setPasteError(`No ${CODE_LENGTH}-digit code in what you copied.`);
   };
 
-  const handleKeyPress = ({ nativeEvent }: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
+  const handleKeyPress = ({ nativeEvent }: TextInputKeyPressEvent) => {
     if (nativeEvent.key === 'Backspace' && value.length === CODE_LENGTH) {
       onChangeText(value.slice(0, -1));
     }

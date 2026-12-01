@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SaseFlask } from '@/components/ui/SaseFlask';
@@ -27,7 +27,7 @@ interface WrappedShareCardProps {
   /** Card width in points; every size inside scales with it, so the picture matches the screen. */
   width: number;
   /** The view that gets captured as the shared picture. */
-  captureRef?: React.Ref<View>;
+  captureRef?: React.Ref<ViewInstance>;
 }
 
 const TILE_COLORS: WrappedColor[] = ['orange', 'yellow', 'green'];

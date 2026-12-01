@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { Keyboard, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, Platform, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { AvatarPicker } from '@/components/profile/AvatarPicker';
 import { Button } from '@/components/ui/Button';
 import { ProfileForm } from '@/components/profile/ProfileForm';
@@ -51,7 +51,7 @@ function ProfileEditor({
     goBack,
   } = useProfileForm({ profile, ufid, ufEmail, gender });
   const styles = useThemedStyles(createStyles);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const formOffsetYRef = useRef<number>(0);
   const activeFieldYRef = useRef<number | null>(null);
 

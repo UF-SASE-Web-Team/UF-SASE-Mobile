@@ -374,7 +374,7 @@ describe('SignupScreen', () => {
   });
 
   it('links to the Terms of Service and Privacy Policy next to the create account button', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const user = userEvent.setup();
     await render(<SignupScreen />);
 

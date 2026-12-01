@@ -1,12 +1,17 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 import { Image } from 'expo-image';
-import MaskedView from '@react-native-masked-view/masked-view';
+import RNMaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '@/components/ui/Text';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { GRAPHICS } from '@/lib/assets';
 import { space, type Colors } from '@/theme';
+
+// masked-view 0.3.2 types its class with React Native's NativeMethods, which RN 0.88 removed.
+const MaskedView = RNMaskedView as unknown as React.ComponentType<
+  ViewProps & { maskElement: React.ReactElement }
+>;
 
 interface ProgramHeroBannerProps {
   programName: string;

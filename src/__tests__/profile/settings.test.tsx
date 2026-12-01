@@ -134,7 +134,7 @@ describe('Account settings', () => {
   });
 
   it('opens the live Privacy Policy and Terms of Service pages', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const user = userEvent.setup();
     await renderSettings();
 

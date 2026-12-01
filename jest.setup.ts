@@ -2,6 +2,21 @@ import '@testing-library/react-native';
 import 'react-native-gesture-handler/jestSetup';
 import React from 'react';
 
+// Testing Library's waitFor/findBy turn React's act environment off while they poll,
+// sometimes before the act() scope opened by render() has finished draining. React
+// then logs this for each state update in that gap. It's harmless and drowns out real
+// errors, so it's the one message filtered here; everything else still prints.
+const consoleError = console.error;
+console.error = (...args: unknown[]) => {
+  if (
+    typeof args[0] === 'string' &&
+    args[0].includes('The current testing environment is not configured to support act(')
+  ) {
+    return;
+  }
+  consoleError(...args);
+};
+
 process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://mock.supabase.co';
 process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'mock-anon-key';
 
@@ -230,6 +245,11 @@ jest.mock('expo-sharing', () => ({
 // Reanimated and its worklets runtime need native code; use their official mocks.
 // useReducedMotion is missing from the Reanimated mock, so it is added here.
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+// Reanimated 4.7's native initializer registers a CSS event handler that its JS
+// fallback (used under Jest) throws on, so load the web initializer instead.
+jest.mock('react-native-reanimated/src/initializers', () =>
+  jest.requireActual('react-native-reanimated/src/initializers.ts'),
+);
 jest.mock('react-native-reanimated', () => {
   const mock = require('react-native-reanimated/mock');
   return { ...mock, useReducedMotion: () => false };
