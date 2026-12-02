@@ -774,6 +774,254 @@ export type Database = {
           },
         ];
       };
+      quiz_answers: {
+        Row: {
+          answered_at: string;
+          is_correct: boolean;
+          points: number;
+          question_position: number;
+          response_ms: number;
+          selected_option: number;
+          session_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answered_at?: string;
+          is_correct: boolean;
+          points: number;
+          question_position: number;
+          response_ms: number;
+          selected_option: number;
+          session_id: string;
+          user_id: string;
+        };
+        Update: {
+          answered_at?: string;
+          is_correct?: boolean;
+          points?: number;
+          question_position?: number;
+          response_ms?: number;
+          selected_option?: number;
+          session_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_answers_session_id_user_id_fkey';
+            columns: ['session_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'quiz_participants';
+            referencedColumns: ['session_id', 'user_id'];
+          },
+        ];
+      };
+      quiz_participants: {
+        Row: {
+          correct_count: number;
+          correct_ms: number;
+          joined_at: string;
+          member_rank: number | null;
+          score: number;
+          session_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          correct_count?: number;
+          correct_ms?: number;
+          joined_at?: string;
+          member_rank?: number | null;
+          score?: number;
+          session_id: string;
+          user_id: string;
+        };
+        Update: {
+          correct_count?: number;
+          correct_ms?: number;
+          joined_at?: string;
+          member_rank?: number | null;
+          score?: number;
+          session_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_participants_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'quiz_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_participants_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      quiz_questions: {
+        Row: {
+          correct_option: number;
+          id: string;
+          options: string[];
+          position: number;
+          prompt: string;
+          quiz_id: string;
+          time_limit_seconds: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          correct_option: number;
+          id?: string;
+          options: string[];
+          position: number;
+          prompt: string;
+          quiz_id: string;
+          time_limit_seconds?: number;
+        };
+        Update: {
+          correct_option?: number;
+          id?: string;
+          options?: string[];
+          position?: number;
+          prompt?: string;
+          quiz_id?: string;
+          time_limit_seconds?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_questions_quiz_id_fkey';
+            columns: ['quiz_id'];
+            isOneToOne: false;
+            referencedRelation: 'quizzes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      quiz_sessions: {
+        Row: {
+          created_at: string;
+          current_position: number | null;
+          ended_at: string | null;
+          event_id: string;
+          host_id: string | null;
+          id: string;
+          option_counts: number[] | null;
+          participant_count: number;
+          question_count: number;
+          question_ends_at: string | null;
+          question_started_at: string | null;
+          questions: NonNullable<Json>;
+          quiz_id: string | null;
+          status: Database['public']['Enums']['quiz_session_status'];
+          title: string;
+          quiz_public_state: Json | null;
+        };
+        ComputedFields: 'quiz_public_state';
+        Insert: {
+          created_at?: string;
+          current_position?: number | null;
+          ended_at?: string | null;
+          event_id: string;
+          host_id?: string | null;
+          id?: string;
+          option_counts?: number[] | null;
+          participant_count?: number;
+          question_count: number;
+          question_ends_at?: string | null;
+          question_started_at?: string | null;
+          questions: NonNullable<Json>;
+          quiz_id?: string | null;
+          status?: Database['public']['Enums']['quiz_session_status'];
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          current_position?: number | null;
+          ended_at?: string | null;
+          event_id?: string;
+          host_id?: string | null;
+          id?: string;
+          option_counts?: number[] | null;
+          participant_count?: number;
+          question_count?: number;
+          question_ends_at?: string | null;
+          question_started_at?: string | null;
+          questions?: NonNullable<Json>;
+          quiz_id?: string | null;
+          status?: Database['public']['Enums']['quiz_session_status'];
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quiz_sessions_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_sessions_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quiz_sessions_quiz_id_fkey';
+            columns: ['quiz_id'];
+            isOneToOne: false;
+            referencedRelation: 'quizzes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      quizzes: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          event_id: string;
+          id: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          event_id: string;
+          id?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          event_id?: string;
+          id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'quizzes_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'quizzes_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: true;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       resources: {
         Row: {
           category: Database['public']['Enums']['resource_category'] | null;
@@ -823,6 +1071,14 @@ export type Database = {
         };
         Returns: string;
       };
+      advance_quiz_session: {
+        Args: {
+          p_expected_position?: number;
+          p_expected_status: Database['public']['Enums']['quiz_session_status'];
+          p_session_id: string;
+        };
+        Returns: Json;
+      };
       check_in: {
         Args: {
           p_attended_this_year?: boolean;
@@ -857,8 +1113,10 @@ export type Database = {
           term_name: string;
         }[];
       };
+      delete_quiz: { Args: { p_event_id: string }; Returns: undefined };
       delete_user_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       discard_unverified_signup: { Args: { p_email: string }; Returns: undefined };
+      end_quiz_session: { Args: { p_session_id: string }; Returns: Json };
       get_email_from_username: { Args: { p_username: string }; Returns: string };
       get_event_attendance: {
         Args: { p_event_id: string };
@@ -875,6 +1133,17 @@ export type Database = {
         }[];
       };
       get_event_checkin_code: { Args: { p_event_id: string }; Returns: string };
+      get_event_quiz: { Args: { p_event_id: string }; Returns: Json };
+      get_live_quiz_sessions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          event_id: string;
+          session_id: string;
+          status: Database['public']['Enums']['quiz_session_status'];
+          title: string;
+        }[];
+      };
+      get_my_quiz_result: { Args: { p_session_id: string }; Returns: Json };
       get_points_leaderboard: {
         Args: { p_limit?: number };
         Returns: {
@@ -897,6 +1166,20 @@ export type Database = {
           total_points: number;
         }[];
       };
+      get_quiz_host_state: { Args: { p_session_id: string }; Returns: Json };
+      get_quiz_leaderboard: {
+        Args: { p_limit?: number; p_session_id: string };
+        Returns: {
+          avatar_url: string;
+          full_name: string;
+          is_me: boolean;
+          member_rank: number;
+          points: number;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      get_quiz_tick: { Args: { p_session_id: string }; Returns: Json };
       get_wrapped: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -924,6 +1207,7 @@ export type Database = {
       };
       has_checked_in_this_school_year: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_officer: { Args: Record<PropertyKey, never>; Returns: boolean };
+      join_quiz_session: { Args: { p_session_id: string }; Returns: Json };
       officer_check_in: {
         Args: { p_event_id: string; p_user_id: string };
         Returns: {
@@ -944,7 +1228,21 @@ export type Database = {
         };
       };
       queue_check_in_form_sync: { Args: { p_check_in_id: string }; Returns: boolean };
+      quiz_poll_ms: { Args: Record<PropertyKey, never>; Returns: number };
+      quiz_public_state: {
+        Args: {
+          p_session: Omit<
+            Database['public']['Tables']['quiz_sessions']['Row'],
+            Database['public']['Tables']['quiz_sessions']['ComputedFields']
+          >;
+        };
+        Returns: Json;
+      };
       resend_check_in_form: { Args: { p_check_in_id: string }; Returns: boolean };
+      save_quiz: {
+        Args: { p_event_id: string; p_questions: Json; p_title: string };
+        Returns: string;
+      };
       school_year_start: { Args: { p_at?: string }; Returns: string };
       semester_points_ranked: {
         Args: Record<PropertyKey, never>;
@@ -962,6 +1260,11 @@ export type Database = {
           p_program_id: string;
         };
         Returns: undefined;
+      };
+      start_quiz_session: { Args: { p_event_id: string }; Returns: Json };
+      submit_quiz_answer: {
+        Args: { p_option: number; p_position: number; p_session_id: string };
+        Returns: Json;
       };
       suggest_username: { Args: { p_separator?: string }; Returns: string };
       term_attendance: {
@@ -989,6 +1292,7 @@ export type Database = {
       event_type: 'gbm' | 'career' | 'social' | 'team' | 'other' | 'service' | 'sports';
       photo_source_status: 'pending' | 'synced' | 'failed';
       program_category: 'events_and_committees' | 'technical_and_research' | 'community';
+      quiz_session_status: 'lobby' | 'question' | 'reveal' | 'leaderboard' | 'ended';
       report_reason: 'harassment' | 'inappropriate' | 'impersonation' | 'spam' | 'other';
       resource_category: 'general' | 'sase' | 'academic' | 'professional';
       user_role: 'member' | 'officer' | 'alumni';
@@ -1110,6 +1414,7 @@ export const Constants = {
       event_type: ['gbm', 'career', 'social', 'team', 'other', 'service', 'sports'],
       photo_source_status: ['pending', 'synced', 'failed'],
       program_category: ['events_and_committees', 'technical_and_research', 'community'],
+      quiz_session_status: ['lobby', 'question', 'reveal', 'leaderboard', 'ended'],
       report_reason: ['harassment', 'inappropriate', 'impersonation', 'spam', 'other'],
       resource_category: ['general', 'sase', 'academic', 'professional'],
       user_role: ['member', 'officer', 'alumni'],

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   NativeScrollEvent,
@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import { useOptionalEvents } from '@/context/EventsContext';
+import { useLiveQuizSessions } from '@/hooks/useLiveQuizSessions';
 import { getFriendlyErrorMessage } from '@/lib/errors';
 import { openExternalLink, openMapLocation } from '@/lib/links';
 import { getEvent, toggleEventRsvp } from '@/services/events';
@@ -213,6 +214,18 @@ export function useEventDetail(id?: string) {
   // The bottom check-in button appears once check-in starts, until check-in closes or user has checked in
   const isBottomButtonVisible = isCheckinOpen && !hasCheckedIn;
 
+  // A live quiz only runs during its GBM, so only look while check-in is open.
+  const quizCandidates = useMemo(
+    () => (event && isCheckinOpen ? [{ id: event.id, type: event.type }] : []),
+    [event, isCheckinOpen],
+  );
+  const { liveQuizByEventId } = useLiveQuizSessions(quizCandidates);
+  const liveQuiz = event ? (liveQuizByEventId.get(event.id) ?? null) : null;
+  const openLiveQuiz = () => {
+    if (liveQuiz)
+      router.push({ pathname: '/quiz/[sessionId]', params: { sessionId: liveQuiz.sessionId } });
+  };
+
   // Date formatted: e.g. "Monday, October 5"
   const formattedDate =
     isValidStartDate && startDate
@@ -270,6 +283,8 @@ export function useEventDetail(id?: string) {
     signupLabel: deadline?.label ?? null,
     isSignupClosed: deadline?.closed ?? false,
     isBottomButtonVisible,
+    liveQuiz,
+    openLiveQuiz,
     formattedDate,
     formattedTimeWithDoors,
     scrollY,
@@ -290,6 +305,8 @@ export function useEventDetail(id?: string) {
       if (event?.id) {
         eventsContext?.markEventAttended(event.id);
       }
+      // Checked in to play: go straight to the game.
+      openLiveQuiz();
     },
     handleBack,
     handleScrollEndDrag,

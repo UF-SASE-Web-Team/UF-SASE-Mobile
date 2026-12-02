@@ -13,3 +13,8 @@ values
   ('google_form_checkin_enabled', 'false'),
   ('google_form_checkin_form_id', '1FAIpQLScBj2IuMWxYg285fwgrhvNp2uVtwpLu9i3jrAn4FbnibZCVTA')
 on conflict (key) do update set value = excluded.value;
+
+-- Live quiz: how often phones poll a game, in milliseconds.
+insert into public.app_settings (key, value)
+values ('quiz_poll_ms', '2000')
+on conflict (key) do update set value = excluded.value;

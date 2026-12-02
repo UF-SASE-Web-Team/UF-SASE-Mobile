@@ -33,7 +33,8 @@ sql_paths = [
   "seeds/06_events.sql",
   "seeds/07_check_ins.sql",
   "seeds/08_officer_account.sql",
-  "seeds/09_signup_deadlines.sql"
+  "seeds/09_signup_deadlines.sql",
+  "seeds/10_live_quiz.sql"
 ]
 
 [realtime]

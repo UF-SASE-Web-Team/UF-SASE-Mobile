@@ -166,6 +166,19 @@ export default function AdminEventPage() {
                 {editor.saveError}
               </Text>
             ) : null}
+            {!editor.isNew && editor.draft.type === 'gbm' && (
+              <Button
+                variant="secondary"
+                onPress={() =>
+                  router.push({ pathname: '/admin/quiz/[eventId]', params: { eventId: eventId! } })
+                }
+                disabled={!!editor.busy}
+                style={styles.quiz}
+                testID="admin-event-quiz"
+              >
+                Live Quiz
+              </Button>
+            )}
             {!editor.isNew && (
               <Button
                 variant="danger"
@@ -251,6 +264,7 @@ const createStyles = (colors: Colors) =>
     tabs: { paddingHorizontal: space['400'], paddingBottom: space['300'] },
     content: { paddingHorizontal: space['400'], paddingBottom: space['1200'] },
     saveError: { marginTop: space['300'] },
+    quiz: { marginTop: space['600'] },
     delete: { marginTop: space['600'] },
     attendanceHeader: {
       flexDirection: 'row',

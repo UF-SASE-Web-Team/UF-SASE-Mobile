@@ -30,8 +30,10 @@ export default function HomePage() {
     avatarSource,
     setFailedAvatarUrl,
     selectedCheckInEvent,
-    setSelectedCheckInEvent,
-    markEventAttended,
+    closeCheckIn,
+    handleCheckInSuccess,
+    liveQuizEventIds,
+    handleJoinQuizPress,
     handleCardPress,
     handleCheckInPress,
     handleRsvpPress,
@@ -77,6 +79,8 @@ export default function HomePage() {
             events={activeEvents}
             onCheckInPress={handleCheckInPress}
             onCardPress={handleCardPress}
+            liveQuizEventIds={liveQuizEventIds}
+            onJoinQuizPress={handleJoinQuizPress}
           />
 
           <HomeNextEventSection
@@ -102,16 +106,11 @@ export default function HomePage() {
       {selectedCheckInEvent && (
         <EventCheckInModal
           visible={Boolean(selectedCheckInEvent)}
-          onClose={() => setSelectedCheckInEvent(null)}
+          onClose={closeCheckIn}
           eventId={selectedCheckInEvent.id}
           eventTitle={selectedCheckInEvent.title}
           pointsValue={selectedCheckInEvent.points_value}
-          onSuccess={() => {
-            const eventId = selectedCheckInEvent.id;
-            markEventAttended(eventId);
-            setSelectedCheckInEvent(null);
-            handleRefresh();
-          }}
+          onSuccess={() => handleCheckInSuccess(selectedCheckInEvent.id)}
         />
       )}
     </SafeAreaView>

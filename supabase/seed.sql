@@ -12,3 +12,4 @@
 \ir seeds/07_check_ins.sql
 \ir seeds/08_officer_account.sql
 \ir seeds/09_signup_deadlines.sql
+\ir seeds/10_live_quiz.sql
