@@ -15,14 +15,10 @@ export interface LiveQuizSession {
 }
 
 /** The question everyone sees. The correct answer is never included. */
-export type QuizPointsMultiplier = 0 | 1 | 2;
-
 export interface QuizQuestionView {
   prompt: string;
   options: string[];
   timeLimitSeconds: number;
-  /** 0 = no points, 1 = standard, 2 = double points. */
-  pointsMultiplier: QuizPointsMultiplier;
 }
 
 /** What every player sees about a game (get_quiz_tick / join_quiz_session). */
@@ -79,7 +75,6 @@ export interface QuizDraftQuestion {
   correctOption: number;
   timeLimitSeconds: number;
   explanation: string | null;
-  pointsMultiplier: QuizPointsMultiplier;
 }
 
 export interface QuizDraft {

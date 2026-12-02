@@ -13,7 +13,7 @@ function state(overrides: Partial<QuizState> = {}): QuizState {
     questionCount: 3,
     participantCount: 10,
     position: 0,
-    question: { prompt: 'Q', options: ['a', 'b'], timeLimitSeconds: 20, pointsMultiplier: 1 },
+    question: { prompt: 'Q', options: ['a', 'b'], timeLimitSeconds: 20 },
     questionStartedAt: at(5_000),
     questionEndsAt: at(25_000),
     correctOption: null,

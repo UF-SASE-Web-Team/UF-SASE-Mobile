@@ -111,7 +111,6 @@ describe('quiz service', () => {
           correctOption: 1,
           timeLimitSeconds: 30,
           explanation: ' Because. ',
-          pointsMultiplier: 2,
         },
       ],
     });
@@ -126,7 +125,6 @@ describe('quiz service', () => {
           correct_option: 1,
           time_limit_seconds: 30,
           explanation: 'Because.',
-          points_multiplier: 2,
         },
       ],
     });

@@ -78,7 +78,6 @@ describe('Officer quiz editor', () => {
           correctOption: 0,
           timeLimitSeconds: 10,
           explanation: null,
-          pointsMultiplier: 1,
         },
       ],
     });

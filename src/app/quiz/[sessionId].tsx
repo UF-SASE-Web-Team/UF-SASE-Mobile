@@ -15,7 +15,7 @@ import { Text } from '@/components/ui/Text';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { useLiveQuiz } from '@/hooks/useLiveQuiz';
 import { msUntil } from '@/lib/quizClock';
-import { type Colors, radius, space } from '@/theme';
+import { type Colors, space } from '@/theme';
 
 export default function LiveQuizScreen() {
   const router = useRouter();
@@ -85,27 +85,10 @@ export default function LiveQuizScreen() {
     const question = state.question;
     if (!question) return <LoadingState />;
 
-    const pointsNote =
-      question.pointsMultiplier === 2
-        ? 'Double points!'
-        : question.pointsMultiplier === 0
-          ? 'No points on this one'
-          : null;
-    const pointsBadge = pointsNote ? (
-      <Text
-        variant="bodySmStrong"
-        color={colors.content.onAccentSubtle.tertiary}
-        style={styles.pointsBadge}
-      >
-        {pointsNote}
-      </Text>
-    ) : null;
-
     if (phase === 'get-ready') {
       const seconds = Math.max(1, Math.ceil(msUntil(state.questionStartedAt, offsetMs) / 1000));
       return (
         <View style={styles.section}>
-          {pointsBadge}
           <Text variant="title" accessibilityRole="header">
             {question.prompt}
           </Text>
@@ -127,7 +110,6 @@ export default function LiveQuizScreen() {
     const answered = selectedOption !== null;
     return (
       <View style={styles.section}>
-        {pointsBadge}
         <Text variant="title" accessibilityRole="header">
           {question.prompt}
         </Text>
@@ -251,13 +233,5 @@ const createStyles = (colors: Colors) =>
     },
     centered: {
       textAlign: 'center',
-    },
-    pointsBadge: {
-      alignSelf: 'flex-start',
-      overflow: 'hidden',
-      borderRadius: radius.full,
-      paddingHorizontal: space['300'],
-      paddingVertical: space['100'],
-      backgroundColor: colors.surface.accentSubtle.tertiary,
     },
   });

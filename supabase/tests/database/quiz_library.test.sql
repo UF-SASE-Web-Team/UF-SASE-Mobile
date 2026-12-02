@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(11);
 
 create temp table ids as
 select
@@ -30,13 +30,13 @@ select set_config('request.jwt.claim.sub', (select officer::text from ids), true
 set local role authenticated;
 
 select throws_ok(
-  $$select public.save_library_quiz(null, 'Bad', null, '[{"prompt":"Q","options":["a","b"],"correct_option":0,"points_multiplier":3}]')$$,
-  'P0001', 'Question 1 has an unknown points setting', 'Points must be none, standard or double');
+  $$select public.save_library_quiz(null, 'Bad', null, '[{"prompt":"Q","options":["a"],"correct_option":0}]')$$,
+  'P0001', 'Question 1 needs 2 to 4 answers', 'Library quizzes are validated like GBM quizzes');
 
 create temp table saved as
 select public.save_library_quiz(null, 'Trivia', 'For any GBM', '[
-  {"prompt":"Q1","options":["a","b","c","d"],"correct_option":1,"time_limit_seconds":20,"explanation":"Because b.","points_multiplier":2},
-  {"prompt":"Q2","options":["True","False"],"correct_option":0,"points_multiplier":0}
+  {"prompt":"Q1","options":["a","b","c","d"],"correct_option":1,"time_limit_seconds":20,"explanation":"Because b."},
+  {"prompt":"Q2","options":["True","False"],"correct_option":0}
 ]') as id;
 reset role;
 grant select on saved to authenticated;
@@ -52,14 +52,10 @@ select is(
   public.get_library_quiz((select quiz_id from ids)) #>> '{questions,0,explanation}',
   'Because b.', 'Explanations are saved');
 
-select is(
-  public.get_library_quiz((select quiz_id from ids)) #>> '{questions,1,points_multiplier}',
-  '0', 'Points settings are saved');
-
 select lives_ok(
   $$select public.save_library_quiz((select quiz_id from ids), 'Trivia v2', '', '[
-    {"prompt":"Q1","options":["a","b","c","d"],"correct_option":1,"explanation":"Because b.","points_multiplier":2},
-    {"prompt":"Q2","options":["True","False"],"correct_option":0,"points_multiplier":0}
+    {"prompt":"Q1","options":["a","b","c","d"],"correct_option":1,"explanation":"Because b."},
+    {"prompt":"Q2","options":["True","False"],"correct_option":0}
   ]')$$,
   'Library quizzes can be edited');
 
@@ -71,7 +67,7 @@ select ok(
   (public.get_event_quiz((select gbm from ids)) ->> 'quiz_id')::uuid <> (select quiz_id from ids),
   'The GBM gets its own copy');
 
--- Play question 1 (double points) to check scoring and the hidden explanation.
+-- Play question 1 to check the explanation stays hidden until the reveal.
 create temp table started as select public.start_quiz_session((select gbm from ids)) as s;
 reset role;
 grant select on started to authenticated;
@@ -95,9 +91,6 @@ set local role authenticated;
 select is(
   public.get_quiz_tick((select session_id from ids)) -> 'explanation',
   'null'::jsonb, 'The explanation stays hidden while the question is open');
-select is(
-  public.get_quiz_tick((select session_id from ids)) #>> '{question,points_multiplier}',
-  '2', 'Players see that the question is worth double points');
 select public.submit_quiz_answer((select session_id from ids), 0::smallint, 1::smallint);
 reset role;
 
@@ -109,8 +102,8 @@ select is(
 reset role;
 
 select ok(
-  (select points from public.quiz_answers where session_id = (select session_id from ids)) between 1000 and 2000,
-  'A correct answer on a double-points question scores 1,000-2,000');
+  (select points from public.quiz_answers where session_id = (select session_id from ids)) between 500 and 1000,
+  'Scoring is unchanged: a fast correct answer scores 500-1,000');
 
 select * from finish();
 rollback;

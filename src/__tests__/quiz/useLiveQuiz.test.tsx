@@ -36,7 +36,7 @@ function openQuestion(position = 0): QuizState {
   return quizState({
     status: 'question',
     position,
-    question: { prompt: 'Q?', options: ['a', 'b', 'c'], timeLimitSeconds: 20, pointsMultiplier: 1 },
+    question: { prompt: 'Q?', options: ['a', 'b', 'c'], timeLimitSeconds: 20 },
     questionStartedAt: new Date(now - 1000).toISOString(),
     questionEndsAt: new Date(now + 19_000).toISOString(),
   });

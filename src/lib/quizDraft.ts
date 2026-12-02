@@ -21,7 +21,6 @@ export function emptyQuizQuestion(): QuizDraftQuestion {
     correctOption: 0,
     timeLimitSeconds: DEFAULT_QUIZ_TIME_LIMIT,
     explanation: null,
-    pointsMultiplier: 1,
   };
 }
 

@@ -9,13 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { QUIZ_LIMITS, QUIZ_TIME_LIMITS } from '@/lib/quizDraft';
 import { type Colors, borderWidth, iconSize, radius, space } from '@/theme';
-import type { QuizDraftQuestion, QuizPointsMultiplier } from '@/types/quiz';
-
-const POINT_OPTIONS = [
-  { value: '1', label: 'Standard', accessibilityLabel: 'Standard points' },
-  { value: '2', label: 'Double', accessibilityLabel: 'Double points' },
-  { value: '0', label: 'None', accessibilityLabel: 'No points' },
-] as const;
+import type { QuizDraftQuestion } from '@/types/quiz';
 
 const TIME_OPTIONS = QUIZ_TIME_LIMITS.map((seconds) => ({
   value: String(seconds),
@@ -35,7 +29,6 @@ interface QuizQuestionEditorProps {
   onRemoveOption: (optionIndex: number) => void;
   onMarkCorrect: (optionIndex: number) => void;
   onChangeTimeLimit: (seconds: number) => void;
-  onChangePoints: (multiplier: QuizPointsMultiplier) => void;
   onChangeExplanation: (text: string) => void;
   onMove: (direction: -1 | 1) => void;
   onRemove: () => void;
@@ -54,7 +47,6 @@ export function QuizQuestionEditor({
   onRemoveOption,
   onMarkCorrect,
   onChangeTimeLimit,
-  onChangePoints,
   onChangeExplanation,
   onMove,
   onRemove,
@@ -177,17 +169,6 @@ export function QuizQuestionEditor({
           options={timeOptions}
           value={String(question.timeLimitSeconds)}
           onChange={(value) => onChangeTimeLimit(Number(value))}
-          disabled={disabled}
-          accessibilityRole="radio"
-        />
-      </View>
-
-      <View style={styles.timeRow}>
-        <Text variant="bodySmStrong">Points</Text>
-        <SegmentedControl
-          options={POINT_OPTIONS}
-          value={String(question.pointsMultiplier)}
-          onChange={(value) => onChangePoints(Number(value) as QuizPointsMultiplier)}
           disabled={disabled}
           accessibilityRole="radio"
         />

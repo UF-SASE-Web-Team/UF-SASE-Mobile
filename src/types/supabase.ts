@@ -910,7 +910,6 @@ export type Database = {
           explanation: string | null;
           id: string;
           options: string[];
-          points_multiplier: number;
           position: number;
           prompt: string;
           quiz_id: string;
@@ -922,7 +921,6 @@ export type Database = {
           explanation?: string | null;
           id?: string;
           options: string[];
-          points_multiplier?: number;
           position: number;
           prompt: string;
           quiz_id: string;
@@ -933,7 +931,6 @@ export type Database = {
           explanation?: string | null;
           id?: string;
           options?: string[];
-          points_multiplier?: number;
           position?: number;
           prompt?: string;
           quiz_id?: string;

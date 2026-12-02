@@ -4,8 +4,7 @@
 -- - A library quiz is a row in quizzes with no event. A GBM's own quiz keeps
 --   its event_id; "Use this quiz" copies a library quiz into the GBM, so later
 --   edits to either don't affect the other.
--- - Questions gain an optional explanation (shown after the reveal) and a
---   points setting: 0 (no points), 1 (standard) or 2 (double points).
+-- - Questions gain an optional explanation, shown after the reveal.
 
 -- 1. Schema ----------------------------------------------------------------
 alter table public.quizzes alter column event_id drop not null;
@@ -15,13 +14,12 @@ alter table public.quizzes
 create index quizzes_library_idx on public.quizzes (updated_at desc) where event_id is null;
 
 alter table public.quiz_questions
-  add column explanation text check (explanation is null or char_length(explanation) between 1 and 300),
-  add column points_multiplier smallint not null default 1 check (points_multiplier in (0, 1, 2));
+  add column explanation text check (explanation is null or char_length(explanation) between 1 and 300);
 
 -- 2. Shared helpers (internal) ------------------------------------------------
 
 -- Validate p_questions and replace the quiz's questions with them.
--- [{prompt, options, correct_option, time_limit_seconds?, explanation?, points_multiplier?}]
+-- [{prompt, options, correct_option, time_limit_seconds?, explanation?}]
 create or replace function public.quiz_replace_questions(p_quiz_id uuid, p_questions jsonb)
 returns void
 language plpgsql
@@ -34,7 +32,6 @@ declare
   v_options jsonb;
   v_correct integer;
   v_limit integer;
-  v_points integer;
   v_explanation text;
 begin
   if jsonb_typeof(p_questions) is distinct from 'array'
@@ -74,11 +71,6 @@ begin
       raise exception 'Question % needs a time limit between 5 and 120 seconds', v_number;
     end if;
 
-    v_points := coalesce((v_question ->> 'points_multiplier')::integer, 1);
-    if v_points not in (0, 1, 2) then
-      raise exception 'Question % has an unknown points setting', v_number;
-    end if;
-
     v_explanation := nullif(trim(coalesce(v_question ->> 'explanation', '')), '');
     if char_length(v_explanation) > 300 then
       raise exception 'Question % has a too long explanation (up to 300 characters)', v_number;
@@ -88,7 +80,7 @@ begin
   delete from public.quiz_questions where quiz_id = p_quiz_id;
 
   insert into public.quiz_questions
-    (quiz_id, position, prompt, options, correct_option, time_limit_seconds, explanation, points_multiplier)
+    (quiz_id, position, prompt, options, correct_option, time_limit_seconds, explanation)
   select
     p_quiz_id,
     (q.ordinality - 1)::smallint,
@@ -96,8 +88,7 @@ begin
     array(select trim(o #>> '{}') from jsonb_array_elements(q.value -> 'options') o),
     (q.value ->> 'correct_option')::smallint,
     coalesce((q.value ->> 'time_limit_seconds')::smallint, 20),
-    nullif(trim(coalesce(q.value ->> 'explanation', '')), ''),
-    coalesce((q.value ->> 'points_multiplier')::smallint, 1)
+    nullif(trim(coalesce(q.value ->> 'explanation', '')), '')
   from jsonb_array_elements(p_questions) with ordinality q;
 
   update public.quizzes set updated_at = now() where id = p_quiz_id;
@@ -126,8 +117,7 @@ as $$
         'options', to_jsonb(q.options),
         'correct_option', q.correct_option,
         'time_limit_seconds', q.time_limit_seconds,
-        'explanation', q.explanation,
-        'points_multiplier', q.points_multiplier
+        'explanation', q.explanation
       ) order by q.position)
       from public.quiz_questions q
       where q.quiz_id = z.id
@@ -330,10 +320,9 @@ $$;
 grant execute on function public.use_library_quiz(uuid, uuid) to authenticated;
 revoke execute on function public.use_library_quiz(uuid, uuid) from public, anon;
 
--- 5. Playing: carry points and explanations into the game ---------------------
+-- 5. Playing: carry explanations into the game --------------------------------
 
--- Explanations appear only once revealed; the points setting shows up front
--- ("Double points!").
+-- Explanations appear only once revealed.
 create or replace function public.quiz_public_state(p_session public.quiz_sessions)
 returns jsonb
 language sql
@@ -353,8 +342,7 @@ as $$
         jsonb_build_object(
           'prompt', q -> 'prompt',
           'options', q -> 'options',
-          'time_limit_seconds', q -> 'time_limit_seconds',
-          'points_multiplier', coalesce(q -> 'points_multiplier', '1'::jsonb)
+          'time_limit_seconds', q -> 'time_limit_seconds'
         )
       end,
     'question_started_at', p_session.question_started_at,
@@ -416,82 +404,5 @@ begin
   end if;
 
   return public.quiz_public_state(v_session);
-end;
-$$;
-
-create or replace function public.submit_quiz_answer(
-  p_session_id uuid,
-  p_position smallint,
-  p_option smallint
-)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_uid uuid := (select auth.uid());
-  v_now timestamptz := clock_timestamp();
-  v_session public.quiz_sessions;
-  v_question jsonb;
-  v_limit_ms numeric;
-  v_elapsed_ms integer;
-  v_correct boolean;
-  v_multiplier integer;
-  v_existing smallint;
-begin
-  if v_uid is null then
-    raise exception 'Not authenticated' using errcode = '42501';
-  end if;
-
-  select * into v_session from public.quiz_sessions where id = p_session_id for share;
-  if not found then
-    raise exception 'Quiz not found';
-  end if;
-  if v_session.status <> 'question' or v_session.current_position is distinct from p_position then
-    raise exception 'This question is closed';
-  end if;
-  if v_now < v_session.question_started_at - interval '250 milliseconds' then
-    raise exception 'This question hasn''t started yet';
-  end if;
-  if v_now > v_session.question_ends_at + interval '1 second' then
-    raise exception 'Time''s up';
-  end if;
-  if not exists (
-    select 1 from public.quiz_participants
-    where session_id = p_session_id and user_id = v_uid
-  ) then
-    raise exception 'Join the quiz first' using errcode = '42501';
-  end if;
-
-  v_question := v_session.questions -> p_position::integer;
-  if p_option is null or p_option < 0 or p_option >= jsonb_array_length(v_question -> 'options') then
-    raise exception 'Pick one of the answers';
-  end if;
-
-  v_limit_ms := (v_question ->> 'time_limit_seconds')::numeric * 1000;
-  v_elapsed_ms := greatest(0, floor(extract(epoch from (v_now - v_session.question_started_at)) * 1000))::integer;
-  v_correct := p_option = (v_question ->> 'correct_option')::smallint;
-  v_multiplier := coalesce((v_question ->> 'points_multiplier')::integer, 1);
-
-  insert into public.quiz_answers
-    (session_id, question_position, user_id, selected_option, answered_at, response_ms, is_correct, points)
-  values (
-    p_session_id, p_position, v_uid, p_option, v_now, v_elapsed_ms, v_correct,
-    case when v_correct
-      then v_multiplier * round(1000 * (1 - 0.5 * least(v_elapsed_ms / v_limit_ms, 1)))::integer
-      else 0
-    end
-  )
-  on conflict (session_id, question_position, user_id) do nothing;
-
-  if found then
-    return jsonb_build_object('accepted', true, 'selected_option', p_option);
-  end if;
-
-  select selected_option into v_existing
-  from public.quiz_answers
-  where session_id = p_session_id and question_position = p_position and user_id = v_uid;
-  return jsonb_build_object('accepted', false, 'selected_option', v_existing);
 end;
 $$;

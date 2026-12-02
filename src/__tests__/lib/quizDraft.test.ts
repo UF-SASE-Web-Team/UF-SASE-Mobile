@@ -7,7 +7,6 @@ const question = (overrides: Partial<QuizDraftQuestion> = {}): QuizDraftQuestion
   correctOption: 1,
   timeLimitSeconds: 20,
   explanation: null,
-  pointsMultiplier: 1,
   ...overrides,
 });
 
