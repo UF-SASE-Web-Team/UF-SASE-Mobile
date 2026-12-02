@@ -133,6 +133,8 @@ export default function AdminQuizPage() {
               onRemoveOption={(option) => editor.removeOption(index, option)}
               onMarkCorrect={(option) => editor.markCorrect(index, option)}
               onChangeTimeLimit={(seconds) => editor.changeTimeLimit(index, seconds)}
+              onChangePoints={(multiplier) => editor.changePoints(index, multiplier)}
+              onChangeExplanation={(text) => editor.changeExplanation(index, text)}
               onMove={(direction) => editor.moveQuestion(index, direction)}
               onRemove={() => editor.removeQuestion(index)}
             />

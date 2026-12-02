@@ -15,10 +15,14 @@ export interface LiveQuizSession {
 }
 
 /** The question everyone sees. The correct answer is never included. */
+export type QuizPointsMultiplier = 0 | 1 | 2;
+
 export interface QuizQuestionView {
   prompt: string;
   options: string[];
   timeLimitSeconds: number;
+  /** 0 = no points, 1 = standard, 2 = double points. */
+  pointsMultiplier: QuizPointsMultiplier;
 }
 
 /** What every player sees about a game (get_quiz_tick / join_quiz_session). */
@@ -37,6 +41,8 @@ export interface QuizState {
   questionEndsAt: string | null;
   /** Only once the question is revealed. */
   correctOption: number | null;
+  /** Why that's the answer; only once revealed, if the quiz has one. */
+  explanation: string | null;
   /** Answers per option, only once revealed. */
   optionCounts: number[] | null;
   serverNow: string;
@@ -72,6 +78,8 @@ export interface QuizDraftQuestion {
   options: string[];
   correctOption: number;
   timeLimitSeconds: number;
+  explanation: string | null;
+  pointsMultiplier: QuizPointsMultiplier;
 }
 
 export interface QuizDraft {

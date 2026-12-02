@@ -105,7 +105,14 @@ describe('quiz service', () => {
     await saveQuiz('e1', {
       title: ' Trivia ',
       questions: [
-        { prompt: ' Q? ', options: [' a', 'b '], correctOption: 1, timeLimitSeconds: 30 },
+        {
+          prompt: ' Q? ',
+          options: [' a', 'b '],
+          correctOption: 1,
+          timeLimitSeconds: 30,
+          explanation: ' Because. ',
+          pointsMultiplier: 2,
+        },
       ],
     });
 
@@ -113,7 +120,14 @@ describe('quiz service', () => {
       p_event_id: 'e1',
       p_title: 'Trivia',
       p_questions: [
-        { prompt: 'Q?', options: ['a', 'b'], correct_option: 1, time_limit_seconds: 30 },
+        {
+          prompt: 'Q?',
+          options: ['a', 'b'],
+          correct_option: 1,
+          time_limit_seconds: 30,
+          explanation: 'Because.',
+          points_multiplier: 2,
+        },
       ],
     });
   });

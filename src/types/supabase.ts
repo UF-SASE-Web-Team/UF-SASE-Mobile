@@ -907,8 +907,10 @@ export type Database = {
       quiz_questions: {
         Row: {
           correct_option: number;
+          explanation: string | null;
           id: string;
           options: string[];
+          points_multiplier: number;
           position: number;
           prompt: string;
           quiz_id: string;
@@ -917,8 +919,10 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           correct_option: number;
+          explanation?: string | null;
           id?: string;
           options: string[];
+          points_multiplier?: number;
           position: number;
           prompt: string;
           quiz_id: string;
@@ -926,8 +930,10 @@ export type Database = {
         };
         Update: {
           correct_option?: number;
+          explanation?: string | null;
           id?: string;
           options?: string[];
+          points_multiplier?: number;
           position?: number;
           prompt?: string;
           quiz_id?: string;
@@ -1025,7 +1031,8 @@ export type Database = {
         Row: {
           created_at: string;
           created_by: string | null;
-          event_id: string;
+          description: string | null;
+          event_id: string | null;
           id: string;
           title: string;
           updated_at: string;
@@ -1034,7 +1041,8 @@ export type Database = {
         Insert: {
           created_at?: string;
           created_by?: string | null;
-          event_id: string;
+          description?: string | null;
+          event_id?: string | null;
           id?: string;
           title: string;
           updated_at?: string;
@@ -1042,7 +1050,8 @@ export type Database = {
         Update: {
           created_at?: string;
           created_by?: string | null;
-          event_id?: string;
+          description?: string | null;
+          event_id?: string | null;
           id?: string;
           title?: string;
           updated_at?: string;
@@ -1158,6 +1167,7 @@ export type Database = {
           term_name: string;
         }[];
       };
+      delete_library_quiz: { Args: { p_quiz_id: string }; Returns: undefined };
       delete_quiz: { Args: { p_event_id: string }; Returns: undefined };
       delete_user_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       discard_unverified_signup: { Args: { p_email: string }; Returns: undefined };
@@ -1179,6 +1189,7 @@ export type Database = {
       };
       get_event_checkin_code: { Args: { p_event_id: string }; Returns: string };
       get_event_quiz: { Args: { p_event_id: string }; Returns: Json };
+      get_library_quiz: { Args: { p_quiz_id: string }; Returns: Json };
       get_live_quiz_sessions: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1253,6 +1264,17 @@ export type Database = {
       has_checked_in_this_school_year: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_officer: { Args: Record<PropertyKey, never>; Returns: boolean };
       join_quiz_session: { Args: { p_session_id: string }; Returns: Json };
+      list_library_quizzes: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_by_name: string;
+          description: string;
+          question_count: number;
+          quiz_id: string;
+          title: string;
+          updated_at: string;
+        }[];
+      };
       officer_check_in: {
         Args: { p_event_id: string; p_user_id: string };
         Returns: {
@@ -1273,6 +1295,7 @@ export type Database = {
         };
       };
       queue_check_in_form_sync: { Args: { p_check_in_id: string }; Returns: boolean };
+      quiz_as_json: { Args: { p_quiz_id: string }; Returns: Json };
       quiz_poll_ms: { Args: Record<PropertyKey, never>; Returns: number };
       quiz_public_state: {
         Args: {
@@ -1283,7 +1306,15 @@ export type Database = {
         };
         Returns: Json;
       };
+      quiz_replace_questions: {
+        Args: { p_questions: Json; p_quiz_id: string };
+        Returns: undefined;
+      };
       resend_check_in_form: { Args: { p_check_in_id: string }; Returns: boolean };
+      save_library_quiz: {
+        Args: { p_description: string; p_questions: Json; p_quiz_id: string; p_title: string };
+        Returns: string;
+      };
       save_quiz: {
         Args: { p_event_id: string; p_questions: Json; p_title: string };
         Returns: string;
@@ -1320,6 +1351,7 @@ export type Database = {
         }[];
       };
       toggle_event_rsvp: { Args: { p_event_id: string }; Returns: boolean };
+      use_library_quiz: { Args: { p_event_id: string; p_quiz_id: string }; Returns: Json };
       wrapped_term: {
         Args: Record<PropertyKey, never>;
         Returns: {

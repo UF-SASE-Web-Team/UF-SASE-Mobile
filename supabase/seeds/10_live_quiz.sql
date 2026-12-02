@@ -45,3 +45,25 @@ values
   ('7a11ce00-0000-4000-8000-000000000002', 4, 'Which of these is a UF mascot?',
     array['Albert the Alligator', 'Sebastian the Ibis', 'Swoop', 'Cocky'], 0, 20)
 on conflict (quiz_id, position) do nothing;
+
+-- A reusable quiz in the library (no event), to try "Use a quiz from the library".
+insert into public.quizzes (id, event_id, title, description, created_by)
+select
+  '7a11ce00-0000-4000-8000-000000000003',
+  null,
+  'SASE Basics',
+  'Warm-up trivia about SASE and UF.',
+  (select id from auth.users where email = 'olivia@gmail.com')
+on conflict (id) do nothing;
+
+insert into public.quiz_questions
+  (quiz_id, position, prompt, options, correct_option, time_limit_seconds, explanation, points_multiplier)
+values
+  ('7a11ce00-0000-4000-8000-000000000003', 0, 'SASE was founded in which year?',
+    array['2007', '1995', '2015', '2001'], 0, 20, 'SASE was founded in 2007.', 1),
+  ('7a11ce00-0000-4000-8000-000000000003', 1, 'True or false: GBM stands for General Body Meeting.',
+    array['True', 'False'], 0, 10, null, 1),
+  ('7a11ce00-0000-4000-8000-000000000003', 2, 'Double points! What are UF''s colors?',
+    array['Orange and blue', 'Garnet and gold', 'Green and gold', 'Red and black'], 0, 15,
+    'Go Gators!', 2)
+on conflict (quiz_id, position) do nothing;

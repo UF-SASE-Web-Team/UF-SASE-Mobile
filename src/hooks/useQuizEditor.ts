@@ -8,7 +8,7 @@ import {
   validateQuizDraft,
 } from '@/lib/quizDraft';
 import { deleteQuiz, getEventQuiz, saveQuiz } from '@/services/quiz';
-import type { QuizDraftQuestion } from '@/types/quiz';
+import type { QuizDraftQuestion, QuizPointsMultiplier } from '@/types/quiz';
 
 /** A question being edited, with a stable key for the list. */
 export interface EditorQuestion extends QuizDraftQuestion {
@@ -94,6 +94,12 @@ export function useQuizEditor(eventId: string | undefined) {
   const changeTimeLimit = (index: number, timeLimitSeconds: number) =>
     updateQuestion(index, (question) => ({ ...question, timeLimitSeconds }));
 
+  const changePoints = (index: number, pointsMultiplier: QuizPointsMultiplier) =>
+    updateQuestion(index, (question) => ({ ...question, pointsMultiplier }));
+
+  const changeExplanation = (index: number, explanation: string) =>
+    updateQuestion(index, (question) => ({ ...question, explanation }));
+
   const addQuestion = () => {
     setQuestions((current) =>
       current && current.length < QUIZ_LIMITS.maxQuestions
@@ -176,6 +182,8 @@ export function useQuizEditor(eventId: string | undefined) {
     removeOption,
     markCorrect,
     changeTimeLimit,
+    changePoints,
+    changeExplanation,
     addQuestion,
     removeQuestion,
     moveQuestion,

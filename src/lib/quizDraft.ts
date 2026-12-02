@@ -5,6 +5,7 @@ export const QUIZ_LIMITS = {
   title: 80,
   prompt: 200,
   option: 75,
+  explanation: 300,
   minOptions: 2,
   maxOptions: 4,
   maxQuestions: 30,
@@ -19,6 +20,8 @@ export function emptyQuizQuestion(): QuizDraftQuestion {
     options: ['', ''],
     correctOption: 0,
     timeLimitSeconds: DEFAULT_QUIZ_TIME_LIMIT,
+    explanation: null,
+    pointsMultiplier: 1,
   };
 }
 
@@ -67,6 +70,8 @@ export function validateQuizDraft(draft: QuizDraft): Record<string, string> {
       message = `Keep answers under ${QUIZ_LIMITS.option} characters.`;
     } else if (question.correctOption < 0 || question.correctOption >= options.length) {
       message = 'Mark the correct answer.';
+    } else if ((question.explanation?.trim().length ?? 0) > QUIZ_LIMITS.explanation) {
+      message = `Keep the explanation under ${QUIZ_LIMITS.explanation} characters.`;
     }
     if (message) errors[`q${index}`] = message;
   });
