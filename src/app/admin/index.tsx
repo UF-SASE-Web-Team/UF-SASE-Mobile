@@ -35,6 +35,14 @@ export default function OfficerToolsPage() {
         <Text variant="title" style={styles.headerTitle} accessibilityRole="header">
           Officer Tools
         </Text>
+        <Button
+          size="sm"
+          variant="secondary"
+          onPress={() => router.push('/admin/host')}
+          accessibilityLabel="Host a live quiz on the website"
+        >
+          Host Quiz
+        </Button>
         {tab === 'events' ? (
           <Button
             size="sm"
