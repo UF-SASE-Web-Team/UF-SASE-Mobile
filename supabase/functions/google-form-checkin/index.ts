@@ -108,37 +108,29 @@ Deno.serve(async (req) => {
   if (checkIn.form_submitted_at) return json({ status: 'already_submitted' });
 
   try {
-    const [{ data: privateDetails }, { data: authUser }, { data: formId }, { data: yearStart }] =
-      await Promise.all([
-        admin
-          .from('profile_private')
-          .select('ufid, uf_email, gender')
-          .eq('user_id', checkIn.user_id)
-          .maybeSingle(),
-        admin.auth.admin.getUserById(checkIn.user_id),
-        admin
-          .from('app_settings')
-          .select('value')
-          .eq('key', 'google_form_checkin_form_id')
-          .maybeSingle(),
-        admin.rpc('school_year_start', { p_at: checkIn.checked_in_at }),
-      ]);
+    const [{ data: privateDetails }, { data: authUser }, { data: formId }] = await Promise.all([
+      admin
+        .from('profile_private')
+        .select('ufid, uf_email, gender')
+        .eq('user_id', checkIn.user_id)
+        .maybeSingle(),
+      admin.auth.admin.getUserById(checkIn.user_id),
+      admin
+        .from('app_settings')
+        .select('value')
+        .eq('key', 'google_form_checkin_form_id')
+        .maybeSingle(),
+    ]);
 
     if (!formId?.value) {
       await recordResult('missing_form_id');
       return json({ status: 'failed', error: 'missing_form_id' });
     }
 
-    // Recheck on the server: an earlier check-in this school year means "Yes",
-    // whatever was stored (officer-added check-ins never ask the question).
-    const { count: earlier } = await admin
-      .from('check_ins')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', checkIn.user_id)
-      .neq('id', checkIn.id)
-      .gte('checked_in_at', yearStart as string)
-      .lte('checked_in_at', checkIn.checked_in_at);
-    const attendedThisYear = (earlier ?? 0) > 0 || checkIn.attended_this_year === true;
+    // Always submit the short "Yes" version (UFID, name, event). The form's sign-up
+    // section needs a UF email and more, which members don't always have in the app;
+    // the check-in is all officers need on the form.
+    const attendedThisYear = true;
 
     const formUrl = `${formsBaseUrl}/${encodeURIComponent(formId.value)}`;
     const page = await fetch(`${formUrl}/viewform`);
