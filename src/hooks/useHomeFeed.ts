@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import { useEvents } from '@/context/EventsContext';
 import { useProfile } from '@/context/ProfileContext';
+import { useLiveQuizSessions } from '@/hooks/useLiveQuizSessions';
 import { openExternalLink } from '@/lib/links';
 import { getProfileAvatarSource, profileAvatars } from '@/lib/profileAvatars';
 import { getPointsSummary } from '@/services/points';
@@ -96,6 +97,40 @@ export function useHomeFeed() {
     ? profileAvatars[0].source
     : getProfileAvatarSource(profile?.avatar_url);
 
+  const { liveQuizByEventId } = useLiveQuizSessions(activeEvents);
+  const liveQuizEventIds = useMemo(() => new Set(liveQuizByEventId.keys()), [liveQuizByEventId]);
+  // Set when "Check in to play" opens check-in, so success goes straight to the game.
+  const pendingQuizSessionIdRef = useRef<string | null>(null);
+
+  const openQuiz = (sessionId: string) => {
+    router.push({ pathname: '/quiz/[sessionId]', params: { sessionId } });
+  };
+
+  const handleJoinQuizPress = (event: EventRow) => {
+    const session = liveQuizByEventId.get(event.id);
+    if (!session) return;
+    if ((event as EventWithRsvp).has_attended) {
+      openQuiz(session.sessionId);
+      return;
+    }
+    pendingQuizSessionIdRef.current = session.sessionId;
+    setSelectedCheckInEvent(event);
+  };
+
+  const closeCheckIn = () => {
+    pendingQuizSessionIdRef.current = null;
+    setSelectedCheckInEvent(null);
+  };
+
+  const handleCheckInSuccess = (eventId: string) => {
+    markEventAttended(eventId);
+    setSelectedCheckInEvent(null);
+    handleRefresh();
+    const sessionId = pendingQuizSessionIdRef.current;
+    pendingQuizSessionIdRef.current = null;
+    if (sessionId) openQuiz(sessionId);
+  };
+
   const handleCardPress = (event: EventRow) => {
     router.push(`/events/${event.id}` as any);
   };
@@ -184,8 +219,10 @@ export function useHomeFeed() {
     avatarSource,
     setFailedAvatarUrl,
     selectedCheckInEvent,
-    setSelectedCheckInEvent,
-    markEventAttended,
+    closeCheckIn,
+    handleCheckInSuccess,
+    liveQuizEventIds,
+    handleJoinQuizPress,
     handleCardPress,
     handleCheckInPress,
     handleRsvpPress,

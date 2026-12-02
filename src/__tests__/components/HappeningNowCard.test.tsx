@@ -86,4 +86,41 @@ describe('HappeningNowCard', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onCheckInPress).not.toHaveBeenCalled();
   });
+
+  it('offers to join a live quiz once checked in', async () => {
+    const onJoinQuizPress = jest.fn();
+    const onPress = jest.fn();
+    const user = userEvent.setup();
+
+    await renderCard({
+      event: mockEvent,
+      hasCheckedIn: true,
+      hasLiveQuiz: true,
+      onJoinQuizPress,
+      onPress,
+    });
+
+    await user.press(screen.getByLabelText('Join live quiz'));
+    expect(onJoinQuizPress).toHaveBeenCalledWith(mockEvent);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('asks members who are not checked in to check in to play', async () => {
+    const onJoinQuizPress = jest.fn();
+    const onCheckInPress = jest.fn();
+    const user = userEvent.setup();
+
+    await renderCard({
+      event: mockEvent,
+      hasCheckedIn: false,
+      hasLiveQuiz: true,
+      onJoinQuizPress,
+      onCheckInPress,
+    });
+
+    expect(screen.queryByLabelText('Check-in')).toBeNull();
+    await user.press(screen.getByLabelText('Check in to play the live quiz'));
+    expect(onJoinQuizPress).toHaveBeenCalledTimes(1);
+    expect(onCheckInPress).not.toHaveBeenCalled();
+  });
 });
