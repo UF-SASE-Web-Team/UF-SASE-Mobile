@@ -128,9 +128,15 @@ Migration `20261202222342_live_quiz.sql`. Officers write a quiz for a GBM (`quiz
 
 ### Load test
 
-`scripts/quiz-load-test.ts` creates throwaway players checked in to a throwaway GBM, plays a full quiz the way the app and website do, prints rate, latency and errors per RPC, checks every answer was saved, and deletes what it made. Pass bar: no failed submits and `get_quiz_tick` p95 under 500 ms. It refuses to run against production, and refuses wherever the Google Form check-in sync is on.
+`scripts/quiz-load-test.ts` creates throwaway players checked in to a throwaway GBM, plays a full quiz the way the app and website do, prints rate, latency and errors per RPC, checks every answer was saved, and deletes what it made. Pass bar: no failed submits and `get_quiz_tick` p95 under 500 ms. Against production it needs `--allow-production`: it then pauses the Google Form check-in sync for the run (so fake check-ins never reach the real form), turns it back on afterwards (also on Ctrl-C), and dates the test GBM in the past so members never see it.
 
-Players get tokens signed with the project's JWT secret, because sign-in is rate limited. For staging, use the project's legacy JWT secret from the dashboard.
+Players get tokens signed with the project's JWT secret, because sign-in is rate limited. Projects on Supabase's newer signing keys (production) reject those, so use `--sign-in` there: it signs in up to 25 real throwaway accounts and `--poll-multiplier` makes each poll faster, so 25 × 12 produces the load of 300 players.
+
+```bash
+# Production (Dec 2026: passed, 0 errors, ~80 req/s, tick p95 72 ms)
+SUPABASE_URL=… SUPABASE_ANON_KEY=… SUPABASE_SERVICE_ROLE_KEY=… \
+  node scripts/quiz-load-test.ts --allow-production --sign-in --players=25 --poll-multiplier=12
+```
 
 ```bash
 eval "$(npx supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY|JWT_SECRET)=')"

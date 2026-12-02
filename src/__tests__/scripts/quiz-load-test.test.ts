@@ -13,7 +13,11 @@ describe('quiz load test', () => {
       questions: 5,
       timeLimitSeconds: 10,
       keep: false,
+      allowProduction: false,
+      signIn: false,
+      pollMultiplier: 1,
     });
+    expect(parseLoadTestArgs(['--allow-production']).allowProduction).toBe(true);
     expect(parseLoadTestArgs(['--players=50', '--keep']).players).toBe(50);
     expect(() => parseLoadTestArgs(['--players=0'])).toThrow('--players');
   });
