@@ -15,7 +15,17 @@
 //
 // Players are given tokens signed with the project's JWT secret instead of
 // signing in, because sign-in is rate limited (30 per 5 minutes per IP).
-// Never runs against production.
+//
+// Projects whose sessions use the newer asymmetric signing keys won't accept
+// those tokens; use --sign-in there instead. It signs real throwaway accounts
+// in by password (at most 25, under the sign-in rate limit) and multiplies
+// their polling with --poll-multiplier, so e.g. 25 players x 12 produce the
+// request load of 300.
+//
+// Production only with --allow-production. Then the Google Form check-in sync
+// is paused for the run (fake check-ins would otherwise reach SASE's real
+// form) and turned back on afterwards. The test GBM is dated in the past so
+// members never see it on Home.
 
 import crypto from 'node:crypto';
 
@@ -28,6 +38,9 @@ export interface LoadTestOptions {
   questions: number;
   timeLimitSeconds: number;
   keep: boolean;
+  allowProduction: boolean;
+  signIn: boolean;
+  pollMultiplier: number;
 }
 
 export function parseLoadTestArgs(argv: string[]): LoadTestOptions {
@@ -43,6 +56,9 @@ export function parseLoadTestArgs(argv: string[]): LoadTestOptions {
     questions: num('questions', 5),
     timeLimitSeconds: num('time-limit', 10),
     keep: argv.includes('--keep'),
+    allowProduction: argv.includes('--allow-production'),
+    signIn: argv.includes('--sign-in'),
+    pollMultiplier: num('poll-multiplier', 1),
   };
 }
 
@@ -146,7 +162,12 @@ class Metrics {
   }
 }
 
-async function playAsMember(client: SupabaseClient, sessionId: string, metrics: Metrics) {
+async function playAsMember(
+  client: SupabaseClient,
+  sessionId: string,
+  metrics: Metrics,
+  pollMultiplier = 1,
+) {
   await sleep(Math.random() * 3000);
   const joined = await metrics.time('join_quiz_session', () =>
     client.rpc('join_quiz_session', { p_session_id: sessionId }),
@@ -166,7 +187,7 @@ async function playAsMember(client: SupabaseClient, sessionId: string, metrics: 
       await sleep(jitter(pollMs * 2));
       continue;
     }
-    pollMs = tick.poll_ms;
+    pollMs = tick.poll_ms / pollMultiplier;
     if (tick.status === 'ended') return;
 
     const offset = Date.parse(tick.server_now) - Date.now();
@@ -266,21 +287,36 @@ export async function runLoadTest(argv: string[] = process.argv.slice(2)): Promi
   const anonKey = process.env.SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const jwtSecret = process.env.SUPABASE_JWT_SECRET;
-  if (!url || !anonKey || !serviceKey || !jwtSecret) {
+  if (!url || !anonKey || !serviceKey || (!jwtSecret && !options.signIn)) {
     throw new Error(
-      'Set SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY and SUPABASE_JWT_SECRET.',
+      'Set SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY and SUPABASE_JWT_SECRET (or pass --sign-in).',
     );
   }
-  if (isProductionUrl(url)) throw new Error('Refusing to load test production.');
+  if (options.signIn && options.players > 25) {
+    throw new Error('--sign-in allows at most 25 players; raise --poll-multiplier instead.');
+  }
+  if (isProductionUrl(url) && !options.allowProduction) {
+    throw new Error('Refusing to load test production without --allow-production.');
+  }
+  if (options.keep && isProductionUrl(url)) throw new Error('--keep is not allowed on production.');
 
   const { createClient } = await import('@supabase/supabase-js');
   const noSession = { persistSession: false, autoRefreshToken: false };
   const admin = createClient(url, serviceKey, { auth: noSession });
-  const clientFor = (userId: string) =>
-    createClient(url, anonKey, {
-      auth: noSession,
-      global: { headers: { Authorization: `Bearer ${mintJwt(jwtSecret, userId)}` } },
-    });
+  const passwords = new Map<string, { email: string; password: string }>();
+  const clientFor = async (userId: string): Promise<SupabaseClient> => {
+    if (!options.signIn) {
+      return createClient(url, anonKey, {
+        auth: noSession,
+        global: { headers: { Authorization: `Bearer ${mintJwt(jwtSecret!, userId)}` } },
+      });
+    }
+    const login = passwords.get(userId)!;
+    const client = createClient(url, anonKey, { auth: noSession });
+    const { error } = await client.auth.signInWithPassword(login);
+    if (error) throw new Error(`Sign-in failed: ${error.message}`);
+    return client;
+  };
 
   // Check-ins post to the real Google Form when that sync is on.
   const { data: formSync } = await admin
@@ -288,8 +324,29 @@ export async function runLoadTest(argv: string[] = process.argv.slice(2)): Promi
     .select('value')
     .eq('key', 'google_form_checkin_enabled')
     .maybeSingle();
-  if (formSync?.value?.trim().toLowerCase() === 'true') {
+  const formSyncOn = formSync?.value?.trim().toLowerCase() === 'true';
+  if (formSyncOn && !options.allowProduction) {
     throw new Error('Google Form check-in sync is on here; the test would submit fake check-ins.');
+  }
+  const setFormSync = async (on: boolean) => {
+    const { error } = await admin
+      .from('app_settings')
+      .update({ value: on ? 'true' : 'false' })
+      .eq('key', 'google_form_checkin_enabled');
+    if (error) throw error;
+  };
+  if (formSyncOn) {
+    await setFormSync(false);
+    console.log('Paused the Google Form check-in sync for this run.');
+    // Ctrl-C must not leave the sync off.
+    process.once('SIGINT', () => {
+      void setFormSync(true).finally(() => {
+        console.log(
+          'Interrupted: turned the Google Form check-in sync back on. Test data was not cleaned up.',
+        );
+        process.exit(130);
+      });
+    });
   }
 
   const runId = crypto.randomBytes(3).toString('hex');
@@ -298,14 +355,17 @@ export async function runLoadTest(argv: string[] = process.argv.slice(2)): Promi
   const metrics = new Metrics();
 
   const createUser = async (name: string) => {
+    const email = `loadtest-${runId}-${name}@example.test`;
+    const password = crypto.randomBytes(16).toString('hex');
     const { data, error } = await admin.auth.admin.createUser({
-      email: `loadtest-${runId}-${name}@example.test`,
-      password: crypto.randomBytes(16).toString('hex'),
+      email,
+      password,
       email_confirm: true,
       user_metadata: { username: `lt${runId}${name}`, full_name: `Load Test ${name}` },
     });
     if (error) throw error;
     userIds.push(data.user.id);
+    passwords.set(data.user.id, { email, password });
     return data.user.id;
   };
 
@@ -325,14 +385,14 @@ export async function runLoadTest(argv: string[] = process.argv.slice(2)): Promi
       playerIds.push(...(await Promise.all(batch.map(createUser))));
     }
 
-    const now = Date.now();
+    // Dated in the past so it never shows as happening now or upcoming.
     const { data: event, error: eventError } = await admin
       .from('events')
       .insert({
-        title: `Load test GBM ${runId}`,
+        title: `[Load test] GBM ${runId}`,
         type: 'gbm',
-        starts_at: new Date(now - 10 * 60_000).toISOString(),
-        ends_at: new Date(now + 2 * 3600_000).toISOString(),
+        starts_at: '2000-01-01T18:00:00Z',
+        ends_at: '2000-01-01T20:00:00Z',
         location_name: 'Load test',
         points_value: 0,
       })
@@ -352,7 +412,7 @@ export async function runLoadTest(argv: string[] = process.argv.slice(2)): Promi
       if (error) throw error;
     }
 
-    const hostClient = clientFor(hostId);
+    const hostClient = await clientFor(hostId);
     const questions = Array.from({ length: options.questions }, (_, i) => ({
       prompt: `Load test question ${i + 1}`,
       options: ['A', 'B', 'C', 'D'],
@@ -373,11 +433,23 @@ export async function runLoadTest(argv: string[] = process.argv.slice(2)): Promi
     if (startError) throw startError;
     const sessionId = (started as Tick).session_id;
 
-    console.log(`Playing ${options.questions} questions with ${options.players} players…`);
+    // Sign-ins one at a time, so the rate limit sees a steady trickle.
+    const playerClients: SupabaseClient[] = [];
+    for (const id of playerIds) playerClients.push(await clientFor(id));
+
+    const load = options.players * options.pollMultiplier;
+    console.log(
+      `Playing ${options.questions} questions with ${options.players} players` +
+        (options.pollMultiplier > 1
+          ? ` polling ${options.pollMultiplier}x (load of ~${load})…`
+          : '…'),
+    );
     metrics.startedAt = Date.now();
     await Promise.all([
       host(hostClient, sessionId, options.players, metrics),
-      ...playerIds.map((id) => playAsMember(clientFor(id), sessionId, metrics)),
+      ...playerClients.map((client) =>
+        playAsMember(client, sessionId, metrics, options.pollMultiplier),
+      ),
     ]);
     await sleep(2500); // let the last result and leaderboard fetches finish
 
@@ -398,6 +470,10 @@ export async function runLoadTest(argv: string[] = process.argv.slice(2)): Promi
     console.log(passed ? '\nPASS' : '\nFAIL');
     return passed;
   } finally {
+    if (formSyncOn) {
+      await setFormSync(true);
+      console.log('Turned the Google Form check-in sync back on.');
+    }
     if (options.keep) {
       console.log(`Kept test data (run ${runId}).`);
     } else {
