@@ -1,160 +1,145 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Text } from '@/components/ui/Text';
-import { useTheme, useThemedStyles } from '@/context/ThemeContext';
-import { type Colors, borderWidth, iconSize, radius, space } from '@/theme';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { useTheme } from '@/context/ThemeContext';
+import { iconSize, radius, space } from '@/theme';
 
 type Accent = 'primary' | 'secondary' | 'tertiary' | 'quaternary';
+type Shape = 'triangle' | 'diamond' | 'circle' | 'square';
 
 /**
  * Each answer has its own colour, shape and letter, so colour is never the
  * only way to tell them apart (and they match the projector).
  */
-export const QUIZ_ANSWER_LOOKS: {
-  letter: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  accent: Accent;
-}[] = [
-  { letter: 'A', icon: 'triangle', accent: 'primary' },
-  { letter: 'B', icon: 'diamond', accent: 'secondary' },
-  { letter: 'C', icon: 'ellipse', accent: 'tertiary' },
-  { letter: 'D', icon: 'square', accent: 'quaternary' },
+export const QUIZ_ANSWER_LOOKS: { letter: string; shape: Shape; accent: Accent }[] = [
+  { letter: 'A', shape: 'triangle', accent: 'primary' },
+  { letter: 'B', shape: 'diamond', accent: 'secondary' },
+  { letter: 'C', shape: 'circle', accent: 'tertiary' },
+  { letter: 'D', shape: 'square', accent: 'quaternary' },
 ];
 
+const SHAPE_ICONS: Record<Shape, keyof typeof Ionicons.glyphMap> = {
+  triangle: 'triangle',
+  // A square turned on its corner; the icon set's own diamond is a gemstone.
+  diamond: 'square',
+  circle: 'ellipse',
+  square: 'square',
+};
+
+interface QuizShapeProps {
+  shape: Shape;
+  size: number;
+  color: string;
+  style?: StyleProp<TextStyle>;
+}
+
+/** One of the four answer shapes. */
+export function QuizShape({ shape, size, color, style }: QuizShapeProps) {
+  return (
+    <Ionicons
+      name={SHAPE_ICONS[shape]}
+      size={size}
+      color={color}
+      style={[shape === 'diamond' && styles.diamond, style]}
+    />
+  );
+}
+
 interface QuizAnswerGridProps {
+  /** Read out with the answers; the phone itself only shows the shapes. */
+  prompt: string;
   options: string[];
-  /** The player's pick for this question, if any. */
-  selectedOption: number | null;
-  /** Set once revealed: highlights the right answer and shows counts. */
-  correctOption?: number | null;
-  optionCounts?: number[] | null;
   disabled?: boolean;
   onSelect?: (index: number) => void;
 }
 
+/**
+ * The answer buttons. The question and answer text are on the projector, so
+ * each button is just its colour and shape; screen readers still get the text.
+ */
 export function QuizAnswerGrid({
+  prompt,
   options,
-  selectedOption,
-  correctOption = null,
-  optionCounts = null,
   disabled = false,
   onSelect,
 }: QuizAnswerGridProps) {
   const { colors } = useTheme();
-  const styles = useThemedStyles(createStyles);
-  const revealed = correctOption !== null;
+  const rows: number[][] = [];
+  options.forEach((_, index) => {
+    if (index % 2 === 0) rows.push([index]);
+    else rows[rows.length - 1].push(index);
+  });
 
   return (
-    <View style={styles.grid} accessibilityRole="radiogroup">
-      {options.map((option, index) => {
-        const look = QUIZ_ANSWER_LOOKS[index];
-        const isSelected = selectedOption === index;
-        const isCorrect = revealed && correctOption === index;
-        const faded = revealed ? !isCorrect : selectedOption !== null && !isSelected;
-        const count = optionCounts?.[index];
-        const labelParts = [`Answer ${look.letter}: ${option}`];
-        if (isSelected) labelParts.push('your answer');
-        if (isCorrect) labelParts.push('correct answer');
-        if (revealed && count !== undefined) labelParts.push(`${count} picked`);
-
-        return (
-          <Pressable
-            key={look.letter}
-            accessibilityRole="radio"
-            accessibilityLabel={labelParts.join(', ')}
-            accessibilityState={{ disabled: disabled || revealed, selected: isSelected }}
-            disabled={disabled || revealed}
-            onPress={() => onSelect?.(index)}
-            testID={`quiz-answer-${index}`}
-            style={({ pressed }) => [
-              styles.tile,
-              { backgroundColor: colors.surface.accentSubtle[look.accent] },
-              isSelected && styles.tileSelected,
-              isCorrect && styles.tileCorrect,
-              faded && styles.tileFaded,
-              pressed && styles.tilePressed,
-            ]}
-          >
-            <View style={styles.tileHeader}>
-              <Ionicons
-                name={look.icon}
-                size={iconSize.md}
-                color={colors.content.accent[look.accent]}
-              />
-              <Text variant="bodyStrong" color={colors.content.onAccentSubtle[look.accent]}>
-                {look.letter}
-              </Text>
-              {isCorrect ? (
-                <Ionicons
-                  name="checkmark-circle"
-                  size={iconSize.md}
-                  color={colors.content.onSuccess.primary}
-                  style={styles.trailingIcon}
-                />
-              ) : isSelected ? (
-                <Ionicons
-                  name="lock-closed"
-                  size={iconSize.sm}
-                  color={colors.content.onAccentSubtle[look.accent]}
-                  style={styles.trailingIcon}
-                />
-              ) : null}
-            </View>
-            <Text
-              variant="bodyStrong"
-              color={colors.content.onAccentSubtle[look.accent]}
-              numberOfLines={3}
-            >
-              {option}
-            </Text>
-            {revealed && count !== undefined ? (
-              <Text variant="bodySm" color={colors.content.onAccentSubtle[look.accent]}>
-                {count} picked
-              </Text>
-            ) : null}
-          </Pressable>
-        );
-      })}
+    <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={prompt}>
+      {rows.map((row) => (
+        <View key={row[0]} style={styles.row}>
+          {row.map((index) => {
+            const look = QUIZ_ANSWER_LOOKS[index];
+            return (
+              <Animated.View
+                key={look.letter}
+                entering={ZoomIn.delay(index * 70).duration(260)}
+                style={styles.cell}
+              >
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityLabel={`Answer ${look.letter}: ${options[index]}`}
+                  accessibilityState={{ disabled }}
+                  disabled={disabled}
+                  onPress={() => onSelect?.(index)}
+                  testID={`quiz-answer-${index}`}
+                  style={({ pressed }) => [
+                    styles.tile,
+                    {
+                      backgroundColor: colors.surface.accent[look.accent],
+                      borderBottomColor: colors.border.accent[look.accent],
+                    },
+                    pressed && styles.tilePressed,
+                  ]}
+                >
+                  <QuizShape
+                    shape={look.shape}
+                    size={iconSize.xl}
+                    color={colors.content.onMedia.primary}
+                  />
+                </Pressable>
+              </Animated.View>
+            );
+          })}
+        </View>
+      ))}
     </View>
   );
 }
 
-const createStyles = (colors: Colors) =>
-  StyleSheet.create({
-    grid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: space['300'],
-    },
-    tile: {
-      flexBasis: '47%',
-      flexGrow: 1,
-      minHeight: 112,
-      gap: space['150'],
-      padding: space['300'],
-      borderRadius: radius.md,
-      borderWidth: borderWidth.lg,
-      borderColor: 'transparent',
-    },
-    tileHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: space['150'],
-    },
-    trailingIcon: {
-      marginLeft: 'auto',
-    },
-    tileSelected: {
-      borderColor: colors.border.base.strong,
-    },
-    tileCorrect: {
-      borderColor: colors.border.success.primary,
-    },
-    tileFaded: {
-      opacity: 0.45,
-    },
-    tilePressed: {
-      opacity: 0.8,
-    },
-  });
+const styles = StyleSheet.create({
+  grid: {
+    flex: 1,
+    gap: space['250'],
+  },
+  row: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: space['250'],
+  },
+  cell: {
+    flex: 1,
+  },
+  tile: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    borderBottomWidth: space['150'],
+  },
+  // The tile sinks onto its darker edge while held.
+  tilePressed: {
+    marginTop: space['150'],
+    borderBottomWidth: 0,
+  },
+  diamond: {
+    transform: [{ rotate: '45deg' }, { scale: 0.8 }],
+  },
+});

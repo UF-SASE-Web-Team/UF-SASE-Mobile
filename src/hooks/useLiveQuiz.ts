@@ -2,14 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { getFriendlyErrorMessage } from '@/lib/errors';
 import { nextPollDelayMs, quizPhase, serverOffsetMs, type QuizPhase } from '@/lib/quizClock';
-import {
-  getMyQuizResult,
-  getQuizLeaderboard,
-  getQuizTick,
-  joinQuizSession,
-  submitQuizAnswer,
-} from '@/services/quiz';
-import type { QuizLeaderboardEntry, QuizMyResult, QuizState } from '@/types/quiz';
+import { getMyQuizResult, getQuizTick, joinQuizSession, submitQuizAnswer } from '@/services/quiz';
+import type { QuizMyResult, QuizState } from '@/types/quiz';
 
 /** Longest wait between polls while the connection keeps failing. */
 const MAX_BACKOFF_MS = 10_000;
@@ -17,7 +11,6 @@ const MAX_BACKOFF_MS = 10_000;
 const FOLLOW_UP_JITTER_MS = 1500;
 
 const REVEALED: QuizState['status'][] = ['reveal', 'leaderboard', 'ended'];
-const SHOWS_LEADERBOARD: QuizState['status'][] = ['leaderboard', 'ended'];
 
 /**
  * Plays a live quiz: joins, keeps the game state fresh by polling (paused
@@ -28,7 +21,6 @@ export function useLiveQuiz(sessionId: string | undefined) {
   const [state, setState] = useState<QuizState | null>(null);
   const [offsetMs, setOffsetMs] = useState(0);
   const [me, setMe] = useState<QuizMyResult | null>(null);
-  const [leaderboard, setLeaderboard] = useState<QuizLeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [joinError, setJoinError] = useState<unknown>(null);
   const [connectionIssue, setConnectionIssue] = useState(false);
@@ -45,7 +37,6 @@ export function useLiveQuiz(sessionId: string | undefined) {
   const foregroundRef = useRef(AppState.currentState !== 'background');
   const mountedRef = useRef(true);
   const resultKeyRef = useRef<string | null>(null);
-  const leaderboardKeyRef = useRef<string | null>(null);
   const pollRef = useRef<() => void>(() => {});
 
   const applyState = useCallback((next: QuizState, sentAt: number, receivedAt: number) => {
@@ -163,8 +154,8 @@ export function useLiveQuiz(sessionId: string | undefined) {
     return () => subscription.remove();
   }, [poll]);
 
-  // Once per question: the player's result after the reveal, and the
-  // leaderboard between questions and at the end.
+  // Once per question: the player's result after the reveal. Standings are
+  // only shown on the projector, so the phone never asks for them.
   const status = state?.status;
   const position = state?.position ?? null;
   useEffect(() => {
@@ -180,13 +171,6 @@ export function useLiveQuiz(sessionId: string | undefined) {
       later(async () => {
         const result = await getMyQuizResult(sessionId).catch(() => null);
         if (result && mountedRef.current) setMe(result);
-      });
-    }
-    if (SHOWS_LEADERBOARD.includes(status) && leaderboardKeyRef.current !== key) {
-      leaderboardKeyRef.current = key;
-      later(async () => {
-        const rows = await getQuizLeaderboard(sessionId).catch(() => null);
-        if (rows && mountedRef.current) setLeaderboard(rows);
       });
     }
   }, [position, sessionId, status]);
@@ -242,7 +226,6 @@ export function useLiveQuiz(sessionId: string | undefined) {
     phase,
     offsetMs,
     me,
-    leaderboard,
     loading,
     joinError,
     connectionIssue,

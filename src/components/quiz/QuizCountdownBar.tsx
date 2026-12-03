@@ -71,7 +71,7 @@ export function QuizCountdownBar({ endsAt, totalSeconds, offsetMs }: QuizCountdo
       </View>
       <Text
         variant="bodyStrong"
-        color={hurry ? colors.content.accent.primary : colors.content.onBase.primary}
+        color={hurry ? colors.content.accent.primary : colors.content.onSaseBlue.secondary}
         style={styles.seconds}
       >
         {secondsLeft}s
@@ -89,10 +89,10 @@ const createStyles = (colors: Colors) =>
     },
     track: {
       flex: 1,
-      height: space['300'],
+      height: space['200'],
       borderRadius: radius.full,
       overflow: 'hidden',
-      backgroundColor: colors.surface.base.tertiary,
+      backgroundColor: colors.surface.saseBlue.overlay,
     },
     fill: {
       height: '100%',
