@@ -84,6 +84,13 @@ export async function joinQuizSession(sessionId: string): Promise<QuizState> {
   return toQuizState(data);
 }
 
+/** Join a game hosted without a GBM, by the code on the projector. */
+export async function joinQuizByCode(code: string): Promise<QuizState> {
+  const { data, error } = await supabase.rpc('join_quiz_by_code', { p_code: code.trim() });
+  if (error) throw error;
+  return toQuizState(data);
+}
+
 /** The game's current state. Phones repeat this every few seconds. */
 export async function getQuizTick(sessionId: string): Promise<QuizState> {
   const { data, error } = await supabase.rpc('get_quiz_tick', { p_session_id: sessionId });

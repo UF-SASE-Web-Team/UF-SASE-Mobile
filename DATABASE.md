@@ -125,6 +125,7 @@ Migration `20261202222342_live_quiz.sql`. Officers write a quiz for a GBM (`quiz
 - **Sync**: phones poll `get_quiz_tick` (two primary-key reads). Each question starts after a lead-in longer than two poll intervals so every phone starts together. No Supabase Realtime, so there is no plan-based connection cap.
 - **Poll interval**: `app_settings.quiz_poll_ms` (default 2000, clamped 1000–10000). Raise it during a GBM if the database is struggling; no app update needed.
 - **Quiz library** (`quiz_library` migration): reusable quizzes are `quizzes` rows with no event, built on the website at `/live/quizzes`. `use_library_quiz` copies one into a GBM. Questions can have an explanation, shown after the reveal.
+- **Hosting any time** (`quiz_anytime_hosting` migration): `start_library_quiz_session` runs a library quiz with no GBM. The game gets a 6-digit `join_code` shown on the projector; any signed-in member joins with `join_quiz_by_code`. GBM games still need a check-in.
 - **Demo data**: `seeds/10_live_quiz.sql` adds a GBM happening now with a 5-question quiz. Check in with code `123456` to play.
 
 ### Load test

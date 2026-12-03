@@ -951,9 +951,10 @@ export type Database = {
           created_at: string;
           current_position: number | null;
           ended_at: string | null;
-          event_id: string;
+          event_id: string | null;
           host_id: string | null;
           id: string;
+          join_code: string | null;
           option_counts: number[] | null;
           participant_count: number;
           question_count: number;
@@ -970,9 +971,10 @@ export type Database = {
           created_at?: string;
           current_position?: number | null;
           ended_at?: string | null;
-          event_id: string;
+          event_id?: string | null;
           host_id?: string | null;
           id?: string;
+          join_code?: string | null;
           option_counts?: number[] | null;
           participant_count?: number;
           question_count: number;
@@ -987,9 +989,10 @@ export type Database = {
           created_at?: string;
           current_position?: number | null;
           ended_at?: string | null;
-          event_id?: string;
+          event_id?: string | null;
           host_id?: string | null;
           id?: string;
+          join_code?: string | null;
           option_counts?: number[] | null;
           participant_count?: number;
           question_count?: number;
@@ -1187,6 +1190,7 @@ export type Database = {
       get_event_checkin_code: { Args: { p_event_id: string }; Returns: string };
       get_event_quiz: { Args: { p_event_id: string }; Returns: Json };
       get_library_quiz: { Args: { p_quiz_id: string }; Returns: Json };
+      get_library_quiz_live_session: { Args: { p_quiz_id: string }; Returns: string };
       get_live_quiz_sessions: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1260,6 +1264,7 @@ export type Database = {
       };
       has_checked_in_this_school_year: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_officer: { Args: Record<PropertyKey, never>; Returns: boolean };
+      join_quiz_by_code: { Args: { p_code: string }; Returns: Json };
       join_quiz_session: { Args: { p_session_id: string }; Returns: Json };
       list_library_quizzes: {
         Args: Record<PropertyKey, never>;
@@ -1334,6 +1339,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      start_library_quiz_session: { Args: { p_quiz_id: string }; Returns: Json };
       start_quiz_session: { Args: { p_event_id: string }; Returns: Json };
       submit_quiz_answer: {
         Args: { p_option: number; p_position: number; p_session_id: string };
