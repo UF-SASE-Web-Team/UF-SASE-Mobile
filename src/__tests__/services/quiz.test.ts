@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import {
   getEventQuiz,
+  joinQuizByCode,
   getQuizLeaderboard,
   getQuizTick,
   joinQuizSession,
@@ -128,5 +129,17 @@ describe('quiz service', () => {
         },
       ],
     });
+  });
+
+  it('joins a game hosted without a GBM by its code', async () => {
+    rpc.mockResolvedValue({
+      data: { session_id: 's9', event_id: null, status: 'lobby', title: 'Anytime' },
+      error: null,
+    });
+
+    const state = await joinQuizByCode(' 053213 ');
+
+    expect(rpc).toHaveBeenCalledWith('join_quiz_by_code', { p_code: '053213' });
+    expect(state).toMatchObject({ sessionId: 's9', status: 'lobby' });
   });
 });
