@@ -1,6 +1,8 @@
-import { cleanup, render, screen, userEvent } from '@testing-library/react-native';
+import { act, cleanup, render, screen, userEvent } from '@testing-library/react-native';
+import { CameraView } from 'expo-camera';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import JoinQuizScreen from '@/app/quiz/join';
+import { quizCodeFromScan } from '@/components/quiz/QuizScanModal';
 import { ThemeProvider } from '@/context/ThemeContext';
 import * as quizService from '@/services/quiz';
 import type { QuizState } from '@/types/quiz';
@@ -66,5 +68,31 @@ describe('Join a live quiz by code', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/doesn't match a live quiz/);
     expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it('joins by scanning the QR code on the projector', async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({});
+    service.joinQuizByCode.mockResolvedValue({ sessionId: 'game-2' } as QuizState);
+    const user = userEvent.setup();
+    await renderScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Scan QR code' }));
+    const camera = (CameraView as unknown as jest.Mock).mock.calls.at(-1)?.[0];
+    await act(async () => {
+      camera.onBarcodeScanned({ data: 'ufsasemobile://quiz/join?code=816847' });
+    });
+
+    expect(service.joinQuizByCode).toHaveBeenCalledWith('816847');
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/quiz/[sessionId]',
+      params: { sessionId: 'game-2' },
+    });
+  });
+
+  it('only reads a join code out of a scan', () => {
+    expect(quizCodeFromScan('ufsasemobile://quiz/join?code=816847')).toBe('816847');
+    expect(quizCodeFromScan('816847')).toBe('816847');
+    expect(quizCodeFromScan('https://ufsase.com/checkin-secret')).toBeNull();
+    expect(quizCodeFromScan('ufsasemobile://quiz/join?code=81684')).toBeNull();
   });
 });

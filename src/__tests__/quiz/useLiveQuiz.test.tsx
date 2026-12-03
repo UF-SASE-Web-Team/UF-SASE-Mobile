@@ -82,7 +82,6 @@ describe('useLiveQuiz', () => {
       rank: null,
       participantCount: 5,
     });
-    service.getQuizLeaderboard.mockResolvedValue([]);
   });
 
   afterEach(async () => {

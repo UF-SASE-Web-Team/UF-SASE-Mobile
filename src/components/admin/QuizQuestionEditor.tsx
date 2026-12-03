@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { QUIZ_ANSWER_LOOKS } from '@/components/quiz/QuizAnswerGrid';
+import { QUIZ_ANSWER_LOOKS, QuizShape } from '@/components/quiz/QuizAnswerGrid';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -133,8 +133,8 @@ export function QuizQuestionEditor({
                   }
                 />
               </Pressable>
-              <Ionicons
-                name={look.icon}
+              <QuizShape
+                shape={look.shape}
                 size={iconSize.sm}
                 color={colors.content.accent[look.accent]}
               />

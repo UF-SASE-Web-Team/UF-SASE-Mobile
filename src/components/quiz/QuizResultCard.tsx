@@ -1,6 +1,9 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import Animated, { SlideInDown, ZoomIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { QuizShape } from '@/components/quiz/QuizAnswerGrid';
 import { Text } from '@/components/ui/Text';
 import { CountUp } from '@/components/wrapped/CountUp';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
@@ -15,108 +18,128 @@ export function ordinal(n: number): string {
   return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 }
 
+const DECOR_SIZE = space['1200'] * 2;
+
 interface QuizResultCardProps {
-  /** Null while the result is still loading. */
-  result: QuizMyResult | null;
+  result: QuizMyResult;
   answered: boolean;
 }
 
-/** How the player did on the question just revealed. */
+/** How the player did on the question just revealed: a green or red panel. */
 export function QuizResultCard({ result, answered }: QuizResultCardProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
 
-  const correct = result?.isCorrect === true;
-  // Text sits on the success surface when right, so it uses its content colour.
-  const ink = correct ? colors.content.onSuccess.primary : colors.content.onBase.primary;
-  const subInk = correct ? colors.content.onSuccess.primary : colors.content.onBase.secondary;
-  const title = !result
-    ? 'Checking your answer…'
-    : correct
-      ? 'Correct!'
-      : answered
-        ? 'Not quite'
-        : 'No answer';
+  const correct = result.isCorrect === true;
+  const ink = correct ? colors.content.onSuccess.primary : colors.content.onDanger.primary;
+  const onBlock = colors.content.onMedia.primary;
+  const title = correct ? 'Correct' : answered ? 'Incorrect' : "Time's up";
 
   return (
-    <View
-      style={[styles.card, result && (correct ? styles.cardCorrect : styles.cardWrong)]}
+    <Animated.View
+      entering={SlideInDown.duration(320)}
+      style={[
+        styles.panel,
+        correct ? styles.panelCorrect : styles.panelWrong,
+        { paddingBottom: insets.bottom },
+      ]}
       accessibilityLiveRegion="polite"
       testID="quiz-result-card"
     >
-      <View style={styles.header}>
-        {result ? (
-          <Ionicons
-            name={correct ? 'checkmark-circle' : 'close-circle'}
-            size={iconSize.lg}
-            color={subInk}
-          />
-        ) : null}
-        <Text variant="title" color={ink}>
-          {title}
-        </Text>
+      <View style={StyleSheet.absoluteFill} importantForAccessibility="no-hide-descendants">
+        <QuizShape shape="triangle" size={DECOR_SIZE} color={onBlock} style={styles.decorTop} />
+        <QuizShape shape="circle" size={DECOR_SIZE} color={onBlock} style={styles.decorSide} />
+        <QuizShape shape="diamond" size={DECOR_SIZE} color={onBlock} style={styles.decorBottom} />
       </View>
 
-      {result ? (
-        <View style={styles.stats}>
-          <View style={styles.stat}>
-            <Text variant="bodySm" color={subInk}>
-              This question
-            </Text>
-            <CountUp
-              value={result.points ?? 0}
-              durationMs={700}
-              color={ink}
-              style={textStyles.title}
-            />
-          </View>
-          <View style={styles.stat}>
-            <Text variant="bodySm" color={subInk}>
-              Total score
-            </Text>
-            <Text variant="title" color={ink}>
-              {result.score.toLocaleString()}
-            </Text>
-          </View>
-          <View style={styles.stat}>
-            <Text variant="bodySm" color={subInk}>
-              Rank
-            </Text>
-            <Text variant="title" color={ink}>
-              {result.rank ? ordinal(result.rank) : '—'}
-            </Text>
-          </View>
-        </View>
+      <Animated.View
+        entering={ZoomIn.delay(200).duration(260)}
+        style={[styles.badge, correct ? styles.blockCorrect : styles.blockWrong]}
+      >
+        <Ionicons name={correct ? 'checkmark' : 'close'} size={iconSize.lg} color={onBlock} />
+      </Animated.View>
+      <Text variant="bodyStrong" color={ink}>
+        {title}
+      </Text>
+      <View style={[styles.points, correct ? styles.blockCorrect : styles.blockWrong]}>
+        <Text variant="title" color={onBlock}>
+          +
+        </Text>
+        <CountUp
+          value={result.points ?? 0}
+          delayMs={300}
+          durationMs={700}
+          color={onBlock}
+          style={textStyles.title}
+        />
+      </View>
+      {result.rank ? (
+        <Text variant="bodySm" color={ink}>
+          You&apos;re in{' '}
+          <Text variant="bodySmStrong" color={ink}>
+            {ordinal(result.rank)} place
+          </Text>
+        </Text>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
-    card: {
-      gap: space['300'],
-      padding: space['400'],
-      borderRadius: radius.lg,
-      backgroundColor: colors.surface.base.secondary,
+    panel: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: space['200'],
+      overflow: 'hidden',
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
     },
-    cardCorrect: {
+    panelCorrect: {
       backgroundColor: colors.surface.success.primary,
     },
-    cardWrong: {
-      backgroundColor: colors.surface.base.tertiary,
+    panelWrong: {
+      backgroundColor: colors.surface.danger.primary,
     },
-    header: {
-      flexDirection: 'row',
+    blockCorrect: {
+      backgroundColor: colors.surface.success.secondary,
+    },
+    blockWrong: {
+      backgroundColor: colors.surface.danger.secondary,
+    },
+    badge: {
+      width: iconSize.xl,
+      height: iconSize.xl,
       alignItems: 'center',
-      gap: space['200'],
+      justifyContent: 'center',
+      borderRadius: radius.full,
     },
-    stats: {
+    points: {
       flexDirection: 'row',
-      gap: space['300'],
+      paddingHorizontal: space['600'],
+      paddingVertical: space['150'],
+      borderRadius: radius.sm,
     },
-    stat: {
-      flex: 1,
-      gap: space['050'],
+    decorTop: {
+      position: 'absolute',
+      top: -space['500'],
+      left: -space['600'],
+      opacity: 0.14,
+      transform: [{ rotate: '-18deg' }],
+    },
+    decorSide: {
+      position: 'absolute',
+      right: -space['1000'],
+      bottom: space['1200'] * 2,
+      opacity: 0.14,
+    },
+    decorBottom: {
+      position: 'absolute',
+      left: space['400'],
+      bottom: -space['800'],
+      opacity: 0.14,
+      transform: [{ rotate: '45deg' }, { scale: 0.8 }],
     },
   });

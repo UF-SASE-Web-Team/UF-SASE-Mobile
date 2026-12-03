@@ -5,13 +5,15 @@ export type Colors = {
   surface: {
     base: { primary: string; secondary: string; tertiary: string; quaternary: string };
     inverse: { primary: string };
-    saseBlue: { primary: string; secondary: string };
+    // `overlay` is a translucent chip or track drawn over `saseBlue.secondary`.
+    saseBlue: { primary: string; secondary: string; overlay: string };
     saseBlueSubtle: { primary: string };
     accent: { primary: string; secondary: string; tertiary: string; quaternary: string };
     accentSubtle: { primary: string; secondary: string; tertiary: string; quaternary: string };
-    success: { primary: string };
+    // `secondary` is a stronger block sitting on the `primary` surface.
+    success: { primary: string; secondary: string };
     warning: { primary: string };
-    danger: { primary: string };
+    danger: { primary: string; secondary: string };
     // `light` is a white surface over brand color or media; it stays white in dark mode.
     media: { scrim: string; backdrop: string; light: string };
   };
@@ -36,6 +38,8 @@ export type Colors = {
   border: {
     base: { subtle: string; strong: string };
     saseBlue: { primary: string };
+    // The darker edge of a solid `surface.accent` block.
+    accent: { primary: string; secondary: string; tertiary: string; quaternary: string };
     success: { primary: string };
     warning: { primary: string };
     danger: { primary: string };
@@ -51,7 +55,11 @@ export const lightColors: Colors = {
       quaternary: p.gray[300],
     },
     inverse: { primary: p.gray[800] },
-    saseBlue: { primary: p.sase.blue[500], secondary: p.sase.blue[1000] },
+    saseBlue: {
+      primary: p.sase.blue[500],
+      secondary: p.sase.blue[1000],
+      overlay: p.white[200],
+    },
     saseBlueSubtle: { primary: p.sase.blue[200] },
     accent: {
       primary: p.sase.orange[500],
@@ -65,9 +73,9 @@ export const lightColors: Colors = {
       tertiary: p.sase.yellow[100],
       quaternary: p.sase.pink[100],
     },
-    success: { primary: p.green[500] },
+    success: { primary: p.green[500], secondary: p.green[800] },
     warning: { primary: p.yellow[400] },
-    danger: { primary: p.red[500] },
+    danger: { primary: p.red[500], secondary: p.red[700] },
     media: { scrim: p.black[600], backdrop: p.black[1000], light: p.white[1000] },
   },
   content: {
@@ -101,6 +109,12 @@ export const lightColors: Colors = {
   border: {
     base: { subtle: p.gray[300], strong: p.gray[800] },
     saseBlue: { primary: p.sase.blue[1000] },
+    accent: {
+      primary: p.sase.orange[800],
+      secondary: p.sase.green[800],
+      tertiary: p.sase.yellow[600],
+      quaternary: p.sase.pink[800],
+    },
     success: { primary: p.green[800] },
     warning: { primary: p.yellow[900] },
     danger: { primary: p.red[700] },
@@ -116,7 +130,11 @@ export const darkColors: Colors = {
       quaternary: p.gray[600],
     },
     inverse: { primary: p.gray[100] },
-    saseBlue: { primary: p.sase.blue[500], secondary: p.sase.blue[1000] },
+    saseBlue: {
+      primary: p.sase.blue[500],
+      secondary: p.sase.blue[1000],
+      overlay: p.white[200],
+    },
     saseBlueSubtle: { primary: p.sase.blue[900] },
     accent: {
       primary: p.sase.orange[500],
@@ -130,9 +148,9 @@ export const darkColors: Colors = {
       tertiary: p.sase.yellow[900],
       quaternary: p.sase.pink[900],
     },
-    success: { primary: p.green[800] },
+    success: { primary: p.green[800], secondary: p.green[700] },
     warning: { primary: p.yellow[400] },
-    danger: { primary: p.red[500] },
+    danger: { primary: p.red[500], secondary: p.red[700] },
     media: { scrim: p.black[600], backdrop: p.black[1000], light: p.white[1000] },
   },
   content: {
@@ -166,6 +184,12 @@ export const darkColors: Colors = {
   border: {
     base: { subtle: p.white[100], strong: p.gray[100] },
     saseBlue: { primary: p.sase.blue[500] },
+    accent: {
+      primary: p.sase.orange[800],
+      secondary: p.sase.green[800],
+      tertiary: p.sase.yellow[600],
+      quaternary: p.sase.pink[800],
+    },
     success: { primary: p.green[700] },
     warning: { primary: p.yellow[400] },
     danger: { primary: p.red[600] },

@@ -11,16 +11,11 @@ import type { LeaderboardEntry } from '@/types/points';
 
 interface LeaderboardRowProps {
   entry: LeaderboardEntry;
-  /**
-   * 'points' (default) shows SASE points and opens the member's profile.
-   * 'quiz' shows a live-quiz score and stays put, so a game isn't left mid-way.
-   */
-  variant?: 'points' | 'quiz';
 }
 
 const PODIUM_SIZE = 3;
 
-export function LeaderboardRow({ entry, variant = 'points' }: LeaderboardRowProps) {
+export function LeaderboardRow({ entry }: LeaderboardRowProps) {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -28,15 +23,13 @@ export function LeaderboardRow({ entry, variant = 'points' }: LeaderboardRowProp
   const { rank, fullName, username, avatarUrl, points, isMe, userId } = entry;
   const onPodium = rank <= PODIUM_SIZE;
   const name = isMe ? `${fullName} (You)` : fullName;
-  const isQuiz = variant === 'quiz';
-  const pointsLabel = isQuiz ? `${points.toLocaleString()} quiz points` : spellPoints(points);
+  const pointsLabel = spellPoints(points);
 
   return (
     <Pressable
-      accessibilityRole={isQuiz ? undefined : 'button'}
+      accessibilityRole="button"
       accessibilityLabel={`Rank ${rank}, ${name}, ${pointsLabel}`}
-      accessibilityHint={isQuiz ? undefined : 'Opens their profile'}
-      disabled={isQuiz}
+      accessibilityHint="Opens their profile"
       onPress={() => router.push(isMe ? '/profile' : (`/profile/${userId}` as any))}
       style={({ pressed }) => [styles.row, isMe && styles.rowMe, pressed && styles.pressed]}
       testID={isMe ? 'leaderboard-row-me' : 'leaderboard-row'}
@@ -82,7 +75,7 @@ export function LeaderboardRow({ entry, variant = 'points' }: LeaderboardRowProp
 
       <View style={styles.pointsChip}>
         <Text variant="bodyStrong" numberOfLines={1}>
-          {isQuiz ? points.toLocaleString() : formatPoints(points)}
+          {formatPoints(points)}
         </Text>
       </View>
     </Pressable>
