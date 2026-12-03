@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { getFriendlyErrorMessage } from '@/lib/errors';
-import { nextPollDelayMs, quizPhase, serverOffsetMs, type QuizPhase } from '@/lib/quizClock';
+import {
+  bestClockSync,
+  nextPollDelayMs,
+  quizPhase,
+  serverOffsetMs,
+  type ClockSync,
+  type QuizPhase,
+} from '@/lib/quizClock';
 import { getMyQuizResult, getQuizTick, joinQuizSession, submitQuizAnswer } from '@/services/quiz';
 import type { QuizMyResult, QuizState } from '@/types/quiz';
 
@@ -30,6 +37,7 @@ export function useLiveQuiz(sessionId: string | undefined) {
 
   const stateRef = useRef<QuizState | null>(null);
   const offsetRef = useRef(0);
+  const syncRef = useRef<ClockSync | null>(null);
   const answeredPositionRef = useRef<number | null>(null);
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const followUpTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -40,9 +48,12 @@ export function useLiveQuiz(sessionId: string | undefined) {
   const pollRef = useRef<() => void>(() => {});
 
   const applyState = useCallback((next: QuizState, sentAt: number, receivedAt: number) => {
-    const offset = serverOffsetMs(next.serverNow, sentAt, receivedAt);
-    offsetRef.current = offset;
-    setOffsetMs(offset);
+    syncRef.current = bestClockSync(syncRef.current, {
+      offsetMs: serverOffsetMs(next.serverNow, sentAt, receivedAt),
+      roundTripMs: receivedAt - sentAt,
+    });
+    offsetRef.current = syncRef.current.offsetMs;
+    setOffsetMs(syncRef.current.offsetMs);
     if (stateRef.current?.position !== next.position) {
       answeredPositionRef.current = null;
       setSelectedOption(null);

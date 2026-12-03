@@ -160,11 +160,6 @@ enabled = true
 [functions.google-form-checkin]
 verify_jwt = false
 
-# Signs the live quiz host page in after an officer approves its code in the
-# app. Authenticated by the pairing secret, not a JWT.
-[functions.quiz-host-claim]
-verify_jwt = false
-
 # Officer-only (checked inside); needs a signed-in session.
 [functions.flyer-upload]
 verify_jwt = true
