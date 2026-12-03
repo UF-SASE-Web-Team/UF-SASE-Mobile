@@ -183,12 +183,3 @@ export async function deleteQuiz(eventId: string): Promise<void> {
   const { error } = await supabase.rpc('delete_quiz', { p_event_id: eventId });
   if (error) throw error;
 }
-
-/**
- * Sign the website's /live host page in as this officer, by the code it shows.
- * The database rejects wrong or expired codes and non-officers.
- */
-export async function approveQuizHostPairing(code: string): Promise<void> {
-  const { error } = await supabase.rpc('approve_quiz_host_pairing', { p_code: code.trim() });
-  if (error) throw error;
-}

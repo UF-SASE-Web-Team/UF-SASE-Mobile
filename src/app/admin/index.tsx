@@ -47,14 +47,6 @@ export default function OfficerToolsPage() {
       </View>
       <View style={styles.tabs}>
         <SegmentedControl options={TABS} value={tab} onChange={setTab} accessibilityRole="tab" />
-        <Button
-          variant="secondary"
-          onPress={() => router.push('/admin/host')}
-          accessibilityLabel="Host a live quiz on the website"
-          style={styles.hostQuiz}
-        >
-          Host Quiz on Website
-        </Button>
       </View>
 
       {tab === 'events' ? <EventsTab /> : <AdminProgramList />}
@@ -126,7 +118,6 @@ const createStyles = (colors: Colors) =>
     },
     headerTitle: { flex: 1, color: colors.content.onBase.primary },
     tabs: { paddingHorizontal: space['400'], paddingBottom: space['300'], gap: space['300'] },
-    hostQuiz: { alignSelf: 'stretch' },
     listContent: { paddingHorizontal: space['400'], paddingBottom: space['1200'] },
     sectionTitle: {
       color: colors.content.onBase.secondary,

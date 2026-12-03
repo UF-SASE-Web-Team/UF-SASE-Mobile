@@ -27,7 +27,7 @@ export default function AdminQuizPage() {
     if (await editor.save()) {
       Alert.alert(
         'Quiz saved',
-        'To host it, open ufsase.com/live on the projector and tap "Host on the website" here.',
+        'To host it, open ufsase.com/live on the projector and sign in with your SASE account.',
       );
     }
   };
@@ -101,8 +101,8 @@ export default function AdminQuizPage() {
             <View style={styles.intro}>
               <Text variant="bodySm" color={colors.content.onBase.secondary}>
                 Checked-in members answer in the app while you host on the projector from
-                ufsase.com/live (sign it in with &quot;Host on the website&quot;). Faster correct
-                answers score more. SASE points aren&apos;t affected.
+                ufsase.com/live (sign in there with your SASE account). Faster correct answers score
+                more. SASE points aren&apos;t affected.
               </Text>
               <Input
                 accessibilityLabel="Quiz title"
@@ -143,11 +143,6 @@ export default function AdminQuizPage() {
               {questions.length < QUIZ_LIMITS.maxQuestions ? (
                 <Button variant="secondary" onPress={editor.addQuestion} disabled={disabled}>
                   Add question
-                </Button>
-              ) : null}
-              {editor.exists ? (
-                <Button variant="outline" onPress={() => router.push('/admin/host')}>
-                  Host on the website
                 </Button>
               ) : null}
               {editor.saveError ? (
