@@ -43,6 +43,7 @@ export function toQuizState(raw: unknown): QuizState {
     questionStartedAt: asNullableString(data.question_started_at),
     questionEndsAt: asNullableString(data.question_ends_at),
     correctOption: asNullableNumber(data.correct_option),
+    explanation: asNullableString(data.explanation),
     optionCounts: Array.isArray(data.option_counts) ? data.option_counts.map(Number) : null,
     serverNow: asNullableString(data.server_now) ?? new Date().toISOString(),
     pollMs: asNumber(data.poll_ms, 2000),
@@ -150,6 +151,7 @@ export async function getEventQuiz(eventId: string): Promise<QuizDraft | null> {
       options: Array.isArray(q.options) ? q.options.map(String) : [],
       correctOption: asNumber(q.correct_option),
       timeLimitSeconds: asNumber(q.time_limit_seconds, 20),
+      explanation: asNullableString(q.explanation),
     })),
   };
 }
@@ -164,6 +166,7 @@ export async function saveQuiz(eventId: string, draft: QuizDraft): Promise<void>
       options: q.options.map((option) => option.trim()),
       correct_option: q.correctOption,
       time_limit_seconds: q.timeLimitSeconds,
+      explanation: q.explanation?.trim() || null,
     })),
   });
   if (error) throw error;

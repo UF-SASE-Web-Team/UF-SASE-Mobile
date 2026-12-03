@@ -6,6 +6,7 @@ const question = (overrides: Partial<QuizDraftQuestion> = {}): QuizDraftQuestion
   options: ['Tampa', 'Gainesville', 'Orlando'],
   correctOption: 1,
   timeLimitSeconds: 20,
+  explanation: null,
   ...overrides,
 });
 

@@ -151,10 +151,17 @@ export default function LiveQuizScreen() {
                 : 'Tap an answer'}
           </Text>
         ) : (
-          <QuizResultCard
-            result={me && me.position === state.position ? me : null}
-            answered={answered}
-          />
+          <>
+            {state.explanation ? (
+              <Text variant="body" style={styles.centered} accessibilityLiveRegion="polite">
+                {state.explanation}
+              </Text>
+            ) : null}
+            <QuizResultCard
+              result={me && me.position === state.position ? me : null}
+              answered={answered}
+            />
+          </>
         )}
       </View>
     );

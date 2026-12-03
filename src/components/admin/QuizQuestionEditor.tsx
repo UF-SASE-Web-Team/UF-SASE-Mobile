@@ -29,6 +29,7 @@ interface QuizQuestionEditorProps {
   onRemoveOption: (optionIndex: number) => void;
   onMarkCorrect: (optionIndex: number) => void;
   onChangeTimeLimit: (seconds: number) => void;
+  onChangeExplanation: (text: string) => void;
   onMove: (direction: -1 | 1) => void;
   onRemove: () => void;
 }
@@ -46,6 +47,7 @@ export function QuizQuestionEditor({
   onRemoveOption,
   onMarkCorrect,
   onChangeTimeLimit,
+  onChangeExplanation,
   onMove,
   onRemove,
 }: QuizQuestionEditorProps) {
@@ -171,6 +173,16 @@ export function QuizQuestionEditor({
           accessibilityRole="radio"
         />
       </View>
+
+      <Input
+        accessibilityLabel={`Question ${number} explanation`}
+        placeholder="Explanation shown after the reveal (optional)"
+        value={question.explanation ?? ''}
+        onChangeText={onChangeExplanation}
+        editable={!disabled}
+        maxLength={QUIZ_LIMITS.explanation}
+        multiline
+      />
 
       {error ? (
         <Text variant="bodySm" color={colors.border.danger.primary} accessibilityRole="alert">

@@ -71,7 +71,15 @@ describe('Officer quiz editor', () => {
   it('loads an existing quiz so it can be deleted', async () => {
     service.getEventQuiz.mockResolvedValue({
       title: 'Trivia',
-      questions: [{ prompt: 'Q?', options: ['a', 'b'], correctOption: 0, timeLimitSeconds: 10 }],
+      questions: [
+        {
+          prompt: 'Q?',
+          options: ['a', 'b'],
+          correctOption: 0,
+          timeLimitSeconds: 10,
+          explanation: null,
+        },
+      ],
     });
     await renderPage();
 

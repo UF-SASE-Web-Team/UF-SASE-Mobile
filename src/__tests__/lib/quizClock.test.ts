@@ -17,6 +17,7 @@ function state(overrides: Partial<QuizState> = {}): QuizState {
     questionStartedAt: at(5_000),
     questionEndsAt: at(25_000),
     correctOption: null,
+    explanation: null,
     optionCounts: null,
     serverNow: at(0),
     pollMs: 2000,

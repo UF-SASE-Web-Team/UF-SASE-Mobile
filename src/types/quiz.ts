@@ -37,6 +37,8 @@ export interface QuizState {
   questionEndsAt: string | null;
   /** Only once the question is revealed. */
   correctOption: number | null;
+  /** Why that's the answer; only once revealed, if the quiz has one. */
+  explanation: string | null;
   /** Answers per option, only once revealed. */
   optionCounts: number[] | null;
   serverNow: string;
@@ -72,6 +74,7 @@ export interface QuizDraftQuestion {
   options: string[];
   correctOption: number;
   timeLimitSeconds: number;
+  explanation: string | null;
 }
 
 export interface QuizDraft {

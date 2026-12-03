@@ -94,6 +94,9 @@ export function useQuizEditor(eventId: string | undefined) {
   const changeTimeLimit = (index: number, timeLimitSeconds: number) =>
     updateQuestion(index, (question) => ({ ...question, timeLimitSeconds }));
 
+  const changeExplanation = (index: number, explanation: string) =>
+    updateQuestion(index, (question) => ({ ...question, explanation }));
+
   const addQuestion = () => {
     setQuestions((current) =>
       current && current.length < QUIZ_LIMITS.maxQuestions
@@ -176,6 +179,7 @@ export function useQuizEditor(eventId: string | undefined) {
     removeOption,
     markCorrect,
     changeTimeLimit,
+    changeExplanation,
     addQuestion,
     removeQuestion,
     moveQuestion,

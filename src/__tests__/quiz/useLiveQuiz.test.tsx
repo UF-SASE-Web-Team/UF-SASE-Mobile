@@ -23,6 +23,7 @@ function quizState(overrides: Partial<QuizState> = {}): QuizState {
     questionStartedAt: null,
     questionEndsAt: null,
     correctOption: null,
+    explanation: null,
     optionCounts: null,
     serverNow: new Date(now).toISOString(),
     pollMs: 2000,
