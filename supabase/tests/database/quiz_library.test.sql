@@ -102,8 +102,8 @@ select is(
 reset role;
 
 select ok(
-  (select points from public.quiz_answers where session_id = (select session_id from ids)) between 500 and 1000,
-  'Scoring is unchanged: a fast correct answer scores 500-1,000');
+  (select points from public.quiz_answers where session_id = (select session_id from ids)) between 700 and 1000,
+  'Scoring is unchanged: a fast correct answer scores 700-1,000');
 
 select * from finish();
 rollback;

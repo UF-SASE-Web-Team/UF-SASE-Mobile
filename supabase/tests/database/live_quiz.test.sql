@@ -1,5 +1,17 @@
 begin;
-select plan(34);
+select plan(35);
+
+select is(
+  array[
+    public.quiz_answer_points(0, 20000),
+    public.quiz_answer_points(4000, 20000),
+    public.quiz_answer_points(12000, 20000),
+    public.quiz_answer_points(20000, 20000),
+    public.quiz_answer_points(60000, 20000)
+  ],
+  array[1000, 1000, 850, 700, 700],
+  'A correct answer scores 1,000 for the first fifth of the time, easing to 700 at the buzzer'
+);
 
 create temp table ids as
 select
@@ -231,9 +243,9 @@ select is(
 
 select ok(
   (public.get_my_quiz_result((select session_id from ids)) ->> 'is_correct')::boolean
-    and (public.get_my_quiz_result((select session_id from ids)) ->> 'points')::int between 500 and 1000
+    and (public.get_my_quiz_result((select session_id from ids)) ->> 'points')::int between 700 and 1000
     and (public.get_my_quiz_result((select session_id from ids)) ->> 'member_rank')::int = 1,
-  'A fast correct answer scores 500-1000 points and leads'
+  'A fast correct answer scores 700-1000 points and leads'
 );
 
 select throws_ok(

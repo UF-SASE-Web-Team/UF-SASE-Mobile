@@ -816,48 +816,6 @@ export type Database = {
           },
         ];
       };
-      quiz_host_pairings: {
-        Row: {
-          approved_at: string | null;
-          approved_by: string | null;
-          claimed_at: string | null;
-          code: string;
-          created_at: string;
-          expires_at: string;
-          id: string;
-          secret_hash: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          approved_at?: string | null;
-          approved_by?: string | null;
-          claimed_at?: string | null;
-          code: string;
-          created_at?: string;
-          expires_at?: string;
-          id?: string;
-          secret_hash: string;
-        };
-        Update: {
-          approved_at?: string | null;
-          approved_by?: string | null;
-          claimed_at?: string | null;
-          code?: string;
-          created_at?: string;
-          expires_at?: string;
-          id?: string;
-          secret_hash?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'quiz_host_pairings_approved_by_fkey';
-            columns: ['approved_by'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       quiz_participants: {
         Row: {
           correct_count: number;
@@ -1130,7 +1088,6 @@ export type Database = {
         };
         Returns: Json;
       };
-      approve_quiz_host_pairing: { Args: { p_code: string }; Returns: boolean };
       check_in: {
         Args: {
           p_attended_this_year?: boolean;
@@ -1156,8 +1113,6 @@ export type Database = {
         };
       };
       check_username_available: { Args: { input_username: string }; Returns: boolean };
-      claim_quiz_host_pairing: { Args: { p_pairing_id: string; p_secret: string }; Returns: Json };
-      create_quiz_host_pairing: { Args: Record<PropertyKey, never>; Returns: Json };
       current_term_window: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1297,6 +1252,7 @@ export type Database = {
         };
       };
       queue_check_in_form_sync: { Args: { p_check_in_id: string }; Returns: boolean };
+      quiz_answer_points: { Args: { p_elapsed_ms: number; p_limit_ms: number }; Returns: number };
       quiz_as_json: { Args: { p_quiz_id: string }; Returns: Json };
       quiz_poll_ms: { Args: Record<PropertyKey, never>; Returns: number };
       quiz_public_state: {

@@ -10,6 +10,21 @@ export function serverOffsetMs(serverNow: string, sentAt: number, receivedAt: nu
   return server - (sentAt + receivedAt) / 2;
 }
 
+export interface ClockSync {
+  offsetMs: number;
+  /** How long the request that measured it took. */
+  roundTripMs: number;
+}
+
+/**
+ * The estimate to keep after a new measurement. A slow request can be off by
+ * up to half its round trip, so the quickest one seen is the most accurate;
+ * re-syncing on every poll would make the countdown jump around.
+ */
+export function bestClockSync(current: ClockSync | null, sample: ClockSync): ClockSync {
+  return !current || sample.roundTripMs <= current.roundTripMs ? sample : current;
+}
+
 /** Milliseconds until a server timestamp, on the phone's clock. */
 export function msUntil(iso: string | null, offsetMs: number, now: number = Date.now()): number {
   if (!iso) return 0;

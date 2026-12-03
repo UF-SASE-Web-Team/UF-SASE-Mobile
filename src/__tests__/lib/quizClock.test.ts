@@ -1,4 +1,10 @@
-import { msUntil, nextPollDelayMs, quizPhase, serverOffsetMs } from '@/lib/quizClock';
+import {
+  bestClockSync,
+  msUntil,
+  nextPollDelayMs,
+  quizPhase,
+  serverOffsetMs,
+} from '@/lib/quizClock';
 import type { QuizState } from '@/types/quiz';
 
 const NOW = Date.parse('2026-12-02T20:00:00.000Z');
@@ -29,6 +35,14 @@ describe('quizClock', () => {
   it('measures the server clock from the middle of the request', () => {
     expect(serverOffsetMs(at(3_000), NOW - 100, NOW + 100)).toBe(3_000);
     expect(serverOffsetMs('not a date', NOW, NOW)).toBe(0);
+  });
+
+  it('keeps the clock estimate from the quickest request', () => {
+    const quick = { offsetMs: 3_000, roundTripMs: 80 };
+    const slow = { offsetMs: 3_400, roundTripMs: 900 };
+    expect(bestClockSync(null, slow)).toBe(slow);
+    expect(bestClockSync(slow, quick)).toBe(quick);
+    expect(bestClockSync(quick, slow)).toBe(quick);
   });
 
   it('counts down to server times on the phone clock', () => {
