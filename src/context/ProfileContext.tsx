@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useAuth } from './AuthContext';
 import { posthog } from '@/lib/posthog';
+import { requiresUfid } from '@/lib/ufid';
 import {
   getProfile,
   getPrivateDetails,
@@ -98,7 +99,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           gender: privateDetails?.gender ?? null,
           error: null,
         });
-        setOnboarded({ userId, complete: Boolean(ufid) });
+        // Attendees from outside UF have nothing required to add.
+        setOnboarded({ userId, complete: Boolean(ufid) || !requiresUfid(profile) });
       })
       .catch(async (cause: unknown) => {
         if (!active) return;

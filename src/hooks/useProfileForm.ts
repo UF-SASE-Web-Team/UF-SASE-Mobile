@@ -4,7 +4,7 @@ import { useNavigation, useRouter } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import type { ProfileDraft } from '@/components/profile/ProfileForm';
 import { getProfileError, useProfile } from '@/context/ProfileContext';
-import { isValidUfid } from '@/lib/ufid';
+import { isValidUfid, requiresUfid } from '@/lib/ufid';
 import { INVALID_UF_EMAIL_MESSAGE, isValidUfEmail, normalizeUfEmail } from '@/lib/ufEmail';
 import { INVALID_GRAD_YEAR_MESSAGE, isValidGradYear } from '@/lib/gradYear';
 import { normalizeLinkedInUrl } from '@/lib/linkedin';
@@ -56,6 +56,8 @@ export function useProfileForm({
   const router = useRouter();
   const navigation = useNavigation();
   const isDirty = JSON.stringify(draft) !== JSON.stringify(initialDraft);
+  // Attendees from other schools have no private details (UFID, UF email, gender).
+  const needsUfid = requiresUfid(profile);
 
   usePreventRemove((isDirty || saving) && !saved, ({ data }) => {
     if (saving) return;
@@ -84,11 +86,11 @@ export function useProfileForm({
       setError('Please enter your name.');
       return;
     }
-    if (!isValidUfid(draft.ufid)) {
+    if (needsUfid && !isValidUfid(draft.ufid)) {
       setError('Enter your 8-digit UFID.');
       return;
     }
-    if (draft.uf_email.trim() && !isValidUfEmail(draft.uf_email)) {
+    if (needsUfid && draft.uf_email.trim() && !isValidUfEmail(draft.uf_email)) {
       setError(INVALID_UF_EMAIL_MESSAGE);
       return;
     }
@@ -119,11 +121,12 @@ export function useProfileForm({
     if (draft.linkedin_url.trim()) {
       changes.linkedin_url = normalizedLinkedIn;
     }
-    if (draftUfid !== initialDraft.ufid) changes.ufid = draftUfid;
-    if (normalizeUfEmail(draftUfEmail) !== normalizeUfEmail(initialDraft.uf_email)) {
+    if (needsUfid && draftUfid !== initialDraft.ufid) changes.ufid = draftUfid;
+    if (needsUfid && normalizeUfEmail(draftUfEmail) !== normalizeUfEmail(initialDraft.uf_email)) {
       changes.ufEmail = normalizeUfEmail(draftUfEmail);
     }
-    if (draftGender.trim() !== initialDraft.gender.trim()) changes.gender = draftGender.trim();
+    if (needsUfid && draftGender.trim() !== initialDraft.gender.trim())
+      changes.gender = draftGender.trim();
     try {
       await save(changes);
       setSaved(true);
@@ -150,5 +153,6 @@ export function useProfileForm({
     error,
     saveChanges,
     goBack,
+    showPrivateFields: needsUfid,
   };
 }

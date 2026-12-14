@@ -18,6 +18,7 @@ const mockProfile: ProfileWithPrograms = {
   pronouns: null,
   username: 'alice',
   role: 'member',
+  school: null,
   avatar_url: 'sase-shark',
   majors: ['Computer Science'],
   minors: ['Digital Arts and Sciences'],
@@ -108,6 +109,21 @@ describe('Profile data shared across the profile flow', () => {
     await userEvent.setup().press(screen.getByRole('button', { name: 'Set UFID' }));
     expect(saveUfid).toHaveBeenCalledWith(mockProfile.id, '12345678');
     expect(updateProfile).not.toHaveBeenCalled();
+    expect(screen.getByTestId('onboarding')).toHaveTextContent('complete');
+  });
+
+  it('does not ask an attendee from another school for a UFID', async () => {
+    (getProfile as jest.Mock).mockResolvedValue({
+      ...mockProfile,
+      school: 'Florida State University',
+    });
+    (getUfid as jest.Mock).mockResolvedValue(null);
+    await render(
+      <ProfileProvider>
+        <ProfileConsumer />
+      </ProfileProvider>,
+    );
+    await screen.findByText('Alice Gator');
     expect(screen.getByTestId('onboarding')).toHaveTextContent('complete');
   });
 

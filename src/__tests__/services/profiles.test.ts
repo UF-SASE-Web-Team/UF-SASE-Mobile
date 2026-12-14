@@ -15,6 +15,7 @@ const mockProfile: ProfileWithPrograms = {
   pronouns: null,
   username: 'alice',
   role: 'member',
+  school: null,
   avatar_url: 'sase-shark',
   majors: ['Computer Science'],
   minors: ['Digital Arts and Sciences'],

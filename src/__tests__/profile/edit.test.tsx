@@ -21,6 +21,7 @@ const mockProfile: ProfileWithPrograms = {
   pronouns: null,
   username: 'alice',
   role: 'member',
+  school: null,
   avatar_url: 'sase-shark',
   majors: ['Computer Science'],
   minors: ['Digital Arts and Sciences'],
@@ -192,6 +193,24 @@ describe('Edit profile', () => {
     await user.type(screen.getByLabelText('UFID'), '8765-4321');
     await user.press(screen.getByRole('button', { name: 'Save Changes' }));
     expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ ufid: '87654321' }));
+  });
+
+  it('saves an attendee from another school without asking for UF details', async () => {
+    (useProfile as jest.Mock).mockReturnValue({
+      profile: { ...mockProfile, school: 'Florida State University' },
+      ufid: null,
+      save,
+    });
+    const user = userEvent.setup();
+    await renderEditor();
+    expect(screen.queryByLabelText('UFID')).toBeNull();
+    expect(screen.queryByLabelText('UF email')).toBeNull();
+    await user.press(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    const changes = save.mock.calls[0][0];
+    expect(changes).not.toHaveProperty('ufid');
+    expect(changes).not.toHaveProperty('ufEmail');
+    expect(changes).not.toHaveProperty('gender');
   });
 
   it('rejects an incomplete UFID', async () => {

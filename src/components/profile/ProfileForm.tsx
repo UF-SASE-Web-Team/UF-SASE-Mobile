@@ -75,6 +75,11 @@ interface ProfileFormProps {
   disabled: boolean;
   /** `optional` leaves out the required fields (full name and UFID). */
   variant?: 'full' | 'optional';
+  /**
+   * False for attendees from other schools. The private details (UFID, UF email,
+   * gender) only exist for the UF check-in form, so they are left out.
+   */
+  showPrivateFields?: boolean;
   onBioFocus?: () => void;
   onFieldFocus?: (key: keyof ProfileDraft | string, relativeY: number) => void;
 }
@@ -84,6 +89,7 @@ export function ProfileForm({
   onChange,
   disabled,
   variant = 'full',
+  showPrivateFields = true,
   onBioFocus,
   onFieldFocus,
 }: ProfileFormProps) {
@@ -311,7 +317,7 @@ export function ProfileForm({
           {socialFields.map((field) => renderField(field, 'social'))}
         </ProfileCard>
       </View>
-      {variant === 'full' && (
+      {variant === 'full' && showPrivateFields && (
         <View onLayout={(e) => handleCardLayout('private', e.nativeEvent.layout.y)}>
           <ProfileCard editing style={styles.card}>
             {privateFields.map((field) => renderField(field, 'private'))}
