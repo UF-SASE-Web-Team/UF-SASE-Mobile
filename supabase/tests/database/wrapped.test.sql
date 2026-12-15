@@ -31,10 +31,12 @@ select throws_ok(
 );
 reset role;
 
--- Fixture: a fresh term whose Wrapped is open, after every seeded term so
--- seeded data does not affect the numbers.
+-- Fixture: a fresh term whose Wrapped is open. Seeded terms have fixed dates, so
+-- they move ten years back: otherwise one starting soon after today would open
+-- the next term's Wrapped and change the results depending on the day.
 update public.academic_terms set is_current = false where is_current;
-update public.academic_terms set wrapped_opens_on = null, wrapped_closes_on = null;
+update public.academic_terms
+set start_date = start_date - 3650, wrapped_opens_on = null, wrapped_closes_on = null;
 insert into public.academic_terms (id, name, start_date, is_current, wrapped_opens_on)
 values
   ('test-term', 'Test Term', current_date - 30, true, current_date - 1),
