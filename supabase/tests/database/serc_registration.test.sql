@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(17);
 
 -- Sign-up hook ---------------------------------------------------------------
 select is(
@@ -16,6 +16,16 @@ select is(
   public.hook_before_user_created('{"user":{"email":"stranger@gmail.com"}}'::jsonb)->'error'->>'http_code',
   '403',
   'an unregistered email is refused'
+);
+select is(
+  public.hook_before_user_created('{"user":{"email":"jordan@gmail.com"}}'::jsonb)->'error'->>'http_code',
+  '403',
+  'a registrant who has not paid is refused'
+);
+select isnt(
+  public.hook_before_user_created('{"user":{"email":"jordan@gmail.com"}}'::jsonb)->'error'->>'message',
+  public.hook_before_user_created('{"user":{"email":"stranger@gmail.com"}}'::jsonb)->'error'->>'message',
+  'an unpaid registrant is told why, not that they are unregistered'
 );
 select is(
   public.hook_before_user_created('{"user":{}}'::jsonb)->'error'->>'http_code',

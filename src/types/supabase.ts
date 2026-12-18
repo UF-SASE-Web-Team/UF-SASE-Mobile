@@ -1072,6 +1072,7 @@ export type Database = {
         Row: {
           email: string;
           full_name: string | null;
+          paid: boolean;
           registered_at: string | null;
           school: string | null;
           synced_at: string;
@@ -1080,6 +1081,7 @@ export type Database = {
         Insert: {
           email: string;
           full_name?: string | null;
+          paid?: boolean;
           registered_at?: string | null;
           school?: string | null;
           synced_at?: string;
@@ -1087,6 +1089,7 @@ export type Database = {
         Update: {
           email?: string;
           full_name?: string | null;
+          paid?: boolean;
           registered_at?: string | null;
           school?: string | null;
           synced_at?: string;

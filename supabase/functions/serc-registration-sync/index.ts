@@ -1,9 +1,10 @@
 // Copies SERC registrations from the registration Google Sheet into
 // serc_registrations, the list of emails allowed to create an account.
 //
-// Called by an Apps Script bound to the sheet (see apps-script.gs): once per form
-// submission, and once by hand to backfill everyone who registered before. Rows
-// are upserted, never deleted, so a typo fixed in the sheet just syncs again.
+// Called by an Apps Script bound to the sheet (see apps-script.gs), which sends the
+// whole sheet on every form submission and edit, and hourly. Rows are upserted,
+// never deleted, so a fix in the sheet (a typo, Payment Status set to Paid) just
+// syncs again. Only rows marked paid may create an account.
 // Authenticated by a shared secret (SERC_SYNC_SECRET), not a user JWT.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';

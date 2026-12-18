@@ -3,13 +3,15 @@
 -- another school (priya@gmail.com / password123), who has no UFID.
 --
 -- To try sign-up locally: sam@gmail.com (UF) and taylor@gmail.com (USF) are
--- registered but have no account yet; any other new email is refused.
+-- registered and paid but have no account yet. jordan@gmail.com registered but
+-- hasn't paid, so is refused like any unregistered email.
 
-insert into public.serc_registrations (email, full_name, school, registered_at)
+insert into public.serc_registrations (email, full_name, school, registered_at, paid)
 values
-  ('sam@gmail.com', 'Sam Gator', 'University of Florida', now() - interval '3 days'),
-  ('taylor@gmail.com', 'Taylor Bull', 'University of South Florida', now() - interval '2 days'),
-  ('priya@gmail.com', 'Priya Panther', 'Florida International University', now() - interval '1 day')
+  ('sam@gmail.com', 'Sam Gator', 'University of Florida', now() - interval '3 days', true),
+  ('taylor@gmail.com', 'Taylor Bull', 'University of South Florida', now() - interval '2 days', true),
+  ('priya@gmail.com', 'Priya Panther', 'Florida International University', now() - interval '1 day', true),
+  ('jordan@gmail.com', 'Jordan Knight', 'University of Central Florida', now() - interval '1 day', false)
 on conflict (email) do nothing;
 
 insert into auth.users (

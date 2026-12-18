@@ -6,12 +6,16 @@ export type RegistrationRow = {
   full_name: string | null;
   school: string | null;
   registered_at: string | null;
+  paid: boolean;
 };
 
 /** Most rows one request may carry; a full backfill of the sheet fits easily. */
 export const MAX_ROWS = 5000;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A cell may hold more than one address, e.g. "a@ufl.edu / a@gmail.com". */
+const EMAIL_SEPARATORS = /[\s,;/]+/;
 
 function text(value: unknown): string | null {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
@@ -26,10 +30,35 @@ function timestamp(value: unknown): string | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
 
+/** Every valid address in a row: `emails` (one per form field) and/or `email`. */
+function emailsOf(item: Record<string, unknown>): string[] {
+  const cells: unknown[] = Array.isArray(item.emails) ? [...item.emails] : [];
+  if (item.email !== undefined) cells.push(item.email);
+  const found = new Set<string>();
+  for (const cell of cells) {
+    const raw = text(cell);
+    if (!raw) continue;
+    for (const part of raw.toLowerCase().split(EMAIL_SEPARATORS)) {
+      if (EMAIL.test(part)) found.add(part);
+    }
+  }
+  return [...found];
+}
+
+function earliest(a: string | null, b: string | null): string | null {
+  if (!a || !b) return a ?? b;
+  return a < b ? a : b;
+}
+
 /**
- * Validates `{ registrations: [...] }`. Rows without a usable email are skipped
- * and counted, so one bad response doesn't block the rest of the sheet. When the
- * same email appears twice, the later row wins, like a re-submitted form.
+ * Validates `{ registrations: [...] }`. Each row becomes one registration per
+ * email it gives, so a registrant can sign up with either address. Rows without
+ * a usable email are skipped and counted, so one bad response doesn't block the
+ * rest of the sheet.
+ *
+ * When an email appears in more than one row (a re-submitted form), the later
+ * row's name and school win, the earliest timestamp is kept, and the email
+ * counts as paid if any of its rows is marked Paid.
  */
 export function parseRegistrations(body: unknown): { rows: RegistrationRow[]; skipped: number } {
   const list = (body as { registrations?: unknown } | null)?.registrations;
@@ -40,18 +69,24 @@ export function parseRegistrations(body: unknown): { rows: RegistrationRow[]; sk
   let skipped = 0;
   for (const entry of list) {
     const item = (entry ?? {}) as Record<string, unknown>;
-    const email = text(item.email)?.toLowerCase();
-    if (!email || !EMAIL.test(email)) {
+    const emails = emailsOf(item);
+    if (!emails.length) {
       skipped++;
       continue;
     }
-    byEmail.delete(email);
-    byEmail.set(email, {
-      email,
-      full_name: text(item.full_name),
-      school: text(item.school),
-      registered_at: timestamp(item.registered_at),
-    });
+    const paid = text(item.payment_status)?.toLowerCase() === 'paid';
+    const registered_at = timestamp(item.registered_at);
+    for (const email of emails) {
+      const previous = byEmail.get(email);
+      byEmail.delete(email);
+      byEmail.set(email, {
+        email,
+        full_name: text(item.full_name),
+        school: text(item.school),
+        registered_at: earliest(previous?.registered_at ?? null, registered_at),
+        paid: paid || (previous?.paid ?? false),
+      });
+    }
   }
   return { rows: [...byEmail.values()], skipped };
 }
