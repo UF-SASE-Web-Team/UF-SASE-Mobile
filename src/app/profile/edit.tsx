@@ -49,6 +49,7 @@ function ProfileEditor({
     error,
     saveChanges,
     goBack,
+    showPrivateFields,
   } = useProfileForm({ profile, ufid, ufEmail, gender });
   const styles = useThemedStyles(createStyles);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
@@ -125,6 +126,7 @@ function ProfileEditor({
           draft={draft}
           onChange={change}
           disabled={saving}
+          showPrivateFields={showPrivateFields}
           onFieldFocus={handleFieldFocus}
         />
       </View>

@@ -34,7 +34,8 @@ sql_paths = [
   "seeds/07_check_ins.sql",
   "seeds/08_officer_account.sql",
   "seeds/09_signup_deadlines.sql",
-  "seeds/10_live_quiz.sql"
+  "seeds/10_live_quiz.sql",
+  "seeds/11_serc_registrations.sql"
 ]
 
 [realtime]
@@ -72,6 +73,12 @@ enable_anonymous_sign_ins = false
 enable_manual_linking = false
 minimum_password_length = 8
 password_requirements = "letters_digits"
+
+# Only emails on the SERC registration list can create an account
+# (see 20261214163038_serc_registration_signup.sql).
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/public/hook_before_user_created"
 
 [auth.rate_limit]
 email_sent = 1000
@@ -158,6 +165,10 @@ enabled = true
 enabled = true
 
 [functions.google-form-checkin]
+verify_jwt = false
+
+# Called by the registration sheet's Apps Script with a shared secret, not a JWT.
+[functions.serc-registration-sync]
 verify_jwt = false
 
 # Officer-only (checked inside); needs a signed-in session.

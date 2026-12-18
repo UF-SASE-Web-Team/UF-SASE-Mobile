@@ -618,6 +618,7 @@ export type Database = {
           minors: string[];
           pronouns: string | null;
           role: Database['public']['Enums']['user_role'];
+          school: string | null;
           updated_at: string;
           username: string;
         };
@@ -636,6 +637,7 @@ export type Database = {
           minors?: string[];
           pronouns?: string | null;
           role?: Database['public']['Enums']['user_role'];
+          school?: string | null;
           updated_at?: string;
           username: string;
         };
@@ -653,6 +655,7 @@ export type Database = {
           minors?: string[];
           pronouns?: string | null;
           role?: Database['public']['Enums']['user_role'];
+          school?: string | null;
           updated_at?: string;
           username?: string;
         };
@@ -1065,6 +1068,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      serc_registrations: {
+        Row: {
+          email: string;
+          full_name: string | null;
+          paid: boolean;
+          registered_at: string | null;
+          school: string | null;
+          synced_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          email: string;
+          full_name?: string | null;
+          paid?: boolean;
+          registered_at?: string | null;
+          school?: string | null;
+          synced_at?: string;
+        };
+        Update: {
+          email?: string;
+          full_name?: string | null;
+          paid?: boolean;
+          registered_at?: string | null;
+          school?: string | null;
+          synced_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1218,7 +1249,9 @@ export type Database = {
         }[];
       };
       has_checked_in_this_school_year: { Args: Record<PropertyKey, never>; Returns: boolean };
+      hook_before_user_created: { Args: { event: Json }; Returns: Json };
       is_officer: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_uf_school: { Args: { p_school: string }; Returns: boolean };
       join_quiz_by_code: { Args: { p_code: string }; Returns: Json };
       join_quiz_session: { Args: { p_session_id: string }; Returns: Json };
       list_library_quizzes: {

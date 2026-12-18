@@ -28,6 +28,9 @@ export default function SignupScreen() {
           <Text variant="title" style={styles.title}>
             Get started
           </Text>
+          <Text variant="body" style={styles.subtitle}>
+            Use the email you registered for SERC with.
+          </Text>
 
           <SignupForm {...formState} />
 
@@ -57,6 +60,10 @@ const createStyles = (colors: Colors) =>
       alignSelf: 'flex-start',
     },
     title: {
+      marginBottom: space['200'],
+    },
+    subtitle: {
+      color: colors.content.onBase.secondary,
       marginBottom: space['600'],
     },
   });
