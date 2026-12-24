@@ -57,11 +57,16 @@ describe('SixDigitInput', () => {
     expect(handleComplete).toHaveBeenCalledWith('123456');
   });
 
-  it('respects the disabled prop on the underlying TextInput', async () => {
-    await render(<ControlledInput value="123" disabled={true} />);
+  it('ignores typing while disabled, without giving up the keyboard', async () => {
+    const handleChangeText = jest.fn();
+    const user = userEvent.setup();
+    await render(<ControlledInput value="123" disabled={true} onChangeText={handleChangeText} />);
 
     const input = screen.getByDisplayValue('123');
-    expect(input.props.editable).toBe(false);
+    await user.type(input, '4');
+
+    expect(handleChangeText).not.toHaveBeenCalled();
+    expect(input.props.editable).not.toBe(false);
   });
 
   it('allows backspacing when 6 digits are entered', async () => {

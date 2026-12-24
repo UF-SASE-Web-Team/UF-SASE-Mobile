@@ -31,6 +31,7 @@ export function SixDigitInput({ value, onChangeText, onComplete, disabled }: Six
   const digits = Array.from({ length: CODE_LENGTH }, (_, i) => value[i] || '');
 
   const acceptCode = (code: string) => {
+    if (disabled) return;
     setPasteError(null);
     onChangeText(code);
     if (code.length === CODE_LENGTH) onComplete?.(code);
@@ -45,6 +46,7 @@ export function SixDigitInput({ value, onChangeText, onComplete, disabled }: Six
   };
 
   const handleKeyPress = ({ nativeEvent }: TextInputKeyPressEvent) => {
+    if (disabled) return;
     if (nativeEvent.key === 'Backspace' && value.length === CODE_LENGTH) {
       onChangeText(value.slice(0, -1));
     }
@@ -90,7 +92,10 @@ export function SixDigitInput({ value, onChangeText, onComplete, disabled }: Six
           textContentType="oneTimeCode"
           autoComplete="one-time-code"
           style={styles.hiddenInput}
-          editable={!disabled}
+          // Stays editable while disabled (input is ignored instead): turning
+          // editable off drops focus, and after a rejected code the keyboard
+          // would do nothing until the boxes were tapped again.
+          aria-disabled={disabled}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           caretHidden
@@ -184,6 +189,8 @@ const createStyles = (colors: Colors) =>
     hiddenInput: {
       ...StyleSheet.absoluteFill,
       opacity: 0.01,
+      // The field's own text would otherwise show faintly behind the boxes.
+      color: 'transparent',
       zIndex: 10,
     },
   });
