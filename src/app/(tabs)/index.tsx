@@ -10,10 +10,12 @@ import { HomeUpcomingEventsSection } from '@/components/home/HomeUpcomingEventsS
 import { ErrorState } from '@/components/ui/ErrorState';
 import { WrappedEntryCard } from '@/components/wrapped/WrappedEntryCard';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
+import { useConfirmExit } from '@/hooks/useConfirmExit';
 import { useHomeFeed } from '@/hooks/useHomeFeed';
 import { space, type Colors } from '@/theme';
 
 export default function HomePage() {
+  useConfirmExit();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
 
