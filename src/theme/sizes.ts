@@ -31,6 +31,7 @@ export const iconSize = {
   sm: 16,
   md: 24,
   lg: 36,
+  xl: 56,
 } as const;
 
 export const iconStroke = 2;

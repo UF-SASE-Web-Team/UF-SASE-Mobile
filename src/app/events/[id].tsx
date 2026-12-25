@@ -39,6 +39,8 @@ export default function EventDetailScreen() {
     signupLabel,
     isSignupClosed,
     isBottomButtonVisible,
+    liveQuiz,
+    openLiveQuiz,
     formattedDate,
     formattedTimeWithDoors,
     scrollY,
@@ -58,6 +60,8 @@ export default function EventDetailScreen() {
     handleScrollEndDrag,
     reloadEvent,
   } = useEventDetail(id);
+
+  const showQuizBar = Boolean(liveQuiz && hasCheckedIn);
 
   if (loading) {
     return (
@@ -158,7 +162,7 @@ export default function EventDetailScreen() {
           style={[
             styles.cardContainer,
             {
-              paddingBottom: isBottomButtonVisible ? 110 : space['800'],
+              paddingBottom: isBottomButtonVisible || showQuizBar ? 110 : space['800'],
             },
           ]}
         >
@@ -212,6 +216,18 @@ export default function EventDetailScreen() {
         <EventCheckInBottomBar
           insetsBottom={insets.bottom}
           onPress={() => setIsCheckInModalVisible(true)}
+          label={liveQuiz ? 'Check in to play the live quiz' : undefined}
+        />
+      )}
+
+      {showQuizBar && (
+        <EventCheckInBottomBar
+          insetsBottom={insets.bottom}
+          onPress={openLiveQuiz}
+          label="Join live quiz"
+          icon="game-controller"
+          accessibilityLabel="Join live quiz"
+          testID="event-join-quiz-button"
         />
       )}
 

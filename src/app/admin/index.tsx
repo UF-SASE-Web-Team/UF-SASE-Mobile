@@ -117,7 +117,7 @@ const createStyles = (colors: Colors) =>
       paddingBottom: space['300'],
     },
     headerTitle: { flex: 1, color: colors.content.onBase.primary },
-    tabs: { paddingHorizontal: space['400'], paddingBottom: space['300'] },
+    tabs: { paddingHorizontal: space['400'], paddingBottom: space['300'], gap: space['300'] },
     listContent: { paddingHorizontal: space['400'], paddingBottom: space['1200'] },
     sectionTitle: {
       color: colors.content.onBase.secondary,

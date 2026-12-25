@@ -13,6 +13,10 @@ export interface HappeningNowCardProps {
   hasCheckedIn?: boolean;
   onCheckInPress?: (event: EventRow) => void;
   onPress?: (event: EventRow) => void;
+  /** A live quiz is running for this GBM. */
+  hasLiveQuiz?: boolean;
+  /** Join the quiz (the screen checks the member in first if needed). */
+  onJoinQuizPress?: (event: EventRow) => void;
 }
 
 export function HappeningNowCard({
@@ -20,6 +24,8 @@ export function HappeningNowCard({
   hasCheckedIn,
   onCheckInPress,
   onPress,
+  hasLiveQuiz = false,
+  onJoinQuizPress,
 }: HappeningNowCardProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -65,6 +71,14 @@ export function HappeningNowCard({
     onCheckInPress?.(event);
   };
 
+  const handleJoinQuizPress = (e: GestureResponderEvent) => {
+    e.stopPropagation();
+    onJoinQuizPress?.(event);
+  };
+
+  const showQuizButton = hasLiveQuiz && Boolean(onJoinQuizPress);
+  const showActionButton = showQuizButton || !isCheckedIn;
+
   return (
     <Pressable
       style={({ pressed }) => [styles.wrapper, pressed && styles.wrapperPressed]}
@@ -101,13 +115,32 @@ export function HappeningNowCard({
             variant="bodySm"
             color="rgba(255, 255, 255, 0.85)"
             numberOfLines={1}
-            style={[styles.subtitle, !isCheckedIn && styles.subtitleWithButton]}
+            style={[styles.subtitle, showActionButton && styles.subtitleWithButton]}
           >
             {subtitle}
           </Text>
         )}
 
-        {!isCheckedIn && (
+        {showQuizButton ? (
+          <Pressable
+            style={({ pressed }) => [styles.checkInButton, pressed && styles.checkInButtonPressed]}
+            onPress={handleJoinQuizPress}
+            accessibilityRole="button"
+            accessibilityLabel={isCheckedIn ? 'Join live quiz' : 'Check in to play the live quiz'}
+            testID="happening-now-join-quiz"
+          >
+            <Ionicons
+              name="game-controller"
+              size={iconSize.md}
+              color={colors.content.onMedia.primary}
+            />
+            <Text variant="bodyStrong" color={colors.content.onMedia.primary}>
+              {isCheckedIn ? 'Join live quiz' : 'Check in to play'}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {!showQuizButton && !isCheckedIn && (
           <Pressable
             style={({ pressed }) => [styles.checkInButton, pressed && styles.checkInButtonPressed]}
             onPress={handleCheckInPress}

@@ -9,9 +9,21 @@ import { iconSize, space, type Colors } from '@/theme';
 interface EventCheckInBottomBarProps {
   insetsBottom: number;
   onPress: () => void;
+  /** Defaults to the check-in action; also used for "Join live quiz". */
+  label?: string;
+  icon?: keyof typeof Ionicons.glyphMap;
+  accessibilityLabel?: string;
+  testID?: string;
 }
 
-export function EventCheckInBottomBar({ insetsBottom, onPress }: EventCheckInBottomBarProps) {
+export function EventCheckInBottomBar({
+  insetsBottom,
+  onPress,
+  label = 'Check-in',
+  icon = 'barcode-outline',
+  accessibilityLabel = 'Check in to event',
+  testID = 'event-checkin-button',
+}: EventCheckInBottomBarProps) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
 
@@ -33,20 +45,16 @@ export function EventCheckInBottomBar({ insetsBottom, onPress }: EventCheckInBot
         pointerEvents="none"
       />
       <Button
-        testID="event-checkin-button"
+        testID={testID}
         variant="secondary"
         size="md"
         onPress={onPress}
-        accessibilityLabel="Check in to event"
+        accessibilityLabel={accessibilityLabel}
         leftIcon={
-          <Ionicons
-            name="barcode-outline"
-            size={iconSize.md}
-            color={colors.content.onSaseBlue.secondary}
-          />
+          <Ionicons name={icon} size={iconSize.md} color={colors.content.onSaseBlue.secondary} />
         }
       >
-        Check-in
+        {label}
       </Button>
     </View>
   );

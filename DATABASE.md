@@ -113,3 +113,35 @@ node scripts/seed.ts --prod --only=events
 node scripts/seed.ts --staging --all
 ```
 
+
+---
+
+## Live GBM Quiz
+
+Migration `20261202222342_live_quiz.sql`. Officers write a quiz for a GBM (`quizzes`, `quiz_questions`) and host it from the website's `/live` page; members who are checked in to that GBM play in the app.
+
+- **Tables**: `quizzes`, `quiz_questions`, `quiz_sessions` (one game; questions are copied in at start), `quiz_participants` (scores and ranks, updated on each reveal), `quiz_answers`. All are officer-select-only; everything else goes through RPCs, so members never see a correct answer or a score before the reveal.
+- **Game flow**: `start_quiz_session` → `advance_quiz_session` (lobby → question → reveal → leaderboard → … → ended) → `end_quiz_session`. Advance takes the step the host saw, so double clicks never skip a question.
+- **Sync**: phones poll `get_quiz_tick` (two primary-key reads). Each question starts after a lead-in longer than two poll intervals so every phone starts together. No Supabase Realtime, so there is no plan-based connection cap.
+- **Poll interval**: `app_settings.quiz_poll_ms` (default 2000, clamped 1000–10000). Raise it during a GBM if the database is struggling; no app update needed.
+- **Quiz library** (`quiz_library` migration): reusable quizzes are `quizzes` rows with no event, built on the website at `/live/quizzes`. `use_library_quiz` copies one into a GBM. Questions can have an explanation, shown after the reveal.
+- **Hosting any time** (`quiz_anytime_hosting` migration): `start_library_quiz_session` runs a library quiz with no GBM. The game gets a 6-digit `join_code` shown on the projector; any signed-in member joins with `join_quiz_by_code`. GBM games still need a check-in.
+- **Demo data**: `seeds/10_live_quiz.sql` adds a GBM happening now with a 5-question quiz. Check in with code `123456` to play.
+
+### Load test
+
+`scripts/quiz-load-test.ts` creates throwaway players checked in to a throwaway GBM, plays a full quiz the way the app and website do, prints rate, latency and errors per RPC, checks every answer was saved, and deletes what it made. Pass bar: no failed submits and `get_quiz_tick` p95 under 500 ms. Against production it needs `--allow-production`: it then pauses the Google Form check-in sync for the run (so fake check-ins never reach the real form), turns it back on afterwards (also on Ctrl-C), and dates the test GBM in the past so members never see it.
+
+Players get tokens signed with the project's JWT secret, because sign-in is rate limited. Projects on Supabase's newer signing keys (production) reject those, so use `--sign-in` there: it signs in up to 25 real throwaway accounts and `--poll-multiplier` makes each poll faster, so 25 × 12 produces the load of 300 players.
+
+```bash
+# Production (Dec 2026: passed, 0 errors, ~80 req/s, tick p95 72 ms)
+SUPABASE_URL=… SUPABASE_ANON_KEY=… SUPABASE_SERVICE_ROLE_KEY=… \
+  node scripts/quiz-load-test.ts --allow-production --sign-in --players=25 --poll-multiplier=12
+```
+
+```bash
+eval "$(npx supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY|JWT_SECRET)=')"
+SUPABASE_URL=$API_URL SUPABASE_ANON_KEY=$ANON_KEY SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY \
+  SUPABASE_JWT_SECRET=$JWT_SECRET node scripts/quiz-load-test.ts --players=300 --questions=5
+```

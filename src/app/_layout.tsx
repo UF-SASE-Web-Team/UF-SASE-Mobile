@@ -93,6 +93,11 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
             name="wrapped"
             options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }}
           />
+          <Stack.Screen name="quiz/join" options={{ presentation: 'modal' }} />
+          <Stack.Screen
+            name="quiz/[sessionId]"
+            options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }}
+          />
           <Stack.Screen name="resources/freshman-faqs" />
           <Stack.Protected guard={isOfficer}>
             <Stack.Screen name="admin" />
