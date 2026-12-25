@@ -13,6 +13,7 @@ import { DeleteAccountSheet } from '@/components/profile/DeleteAccountSheet';
 import { FeedbackSheet } from '@/components/profile/FeedbackSheet';
 import { useAuth } from '@/context/AuthContext';
 import { getProfileError, useProfile } from '@/context/ProfileContext';
+import { openStoreRating, shareApp } from '@/lib/appListing';
 import { legalLinks } from '@/lib/links';
 import { sendPasswordResetEmail } from '@/services/profiles';
 import {
@@ -32,6 +33,11 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const legalRows: { label: string; url: string; icon: IconName }[] = [
   { label: 'Privacy Policy', url: legalLinks.privacy, icon: 'shield-checkmark-outline' },
   { label: 'Terms of Service', url: legalLinks.terms, icon: 'document-text-outline' },
+];
+
+const appRows: { label: string; icon: IconName; onPress: () => void }[] = [
+  { label: 'Share App', icon: 'share-social-outline', onPress: shareApp },
+  { label: 'Rate the App', icon: 'star-outline', onPress: openStoreRating },
 ];
 
 const themes: { value: ThemeMode; label: string }[] = [
@@ -297,6 +303,33 @@ export default function AccountSettingsPage() {
           </Pressable>
 
           <View style={styles.divider} />
+
+          {appRows.map((row) => (
+            <View key={row.label}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={row.label}
+                onPress={row.onPress}
+                disabled={!!busy}
+                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+              >
+                <Ionicons
+                  name={row.icon}
+                  size={iconSize.md}
+                  color={colors.content.onBase.secondary}
+                />
+                <Text variant="body" style={styles.rowLabel}>
+                  {row.label}
+                </Text>
+                <Ionicons
+                  name="chevron-forward"
+                  size={iconSize.sm}
+                  color={colors.content.onBase.secondary}
+                />
+              </Pressable>
+              <View style={styles.divider} />
+            </View>
+          ))}
 
           {legalRows.map((row, index) => (
             <View key={row.label}>
